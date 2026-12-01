@@ -1,17 +1,142 @@
-# birdfly2
+🦜 BirdFly — Aplikasi Identifikasi Spesies Burung & Jurnal Observasi Lapangan
 
-A new Flutter project.
+BirdFly adalah aplikasi mobile berbasis Flutter untuk mengidentifikasi spesies burung di Indonesia secara instan menggunakan kecerdasan buatan (Google Gemini AI), dipadukan dengan data taksonomi dari iNaturalist API serta pencatatan jurnal pengamatan lapangan berbasis SQLite (Offline-First).
 
-## Getting Started
+✨ Fitur Utama
 
-This project is a starting point for a Flutter application.
+1. Identifikasi Burung Real-Time (Camera-First AI)
 
-A few resources to get you started if this is your first Flutter project:
+Live Camera Viewfinder: Membuka pratinjau kamera secara langsung saat tab Identifikasi dipilih, dilengkapi bingkai bidik (viewfinder corners), kontrol flash, serta opsi unggah foto dari galeri.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Validasi Objek & Analisis Spesies: Menggunakan multimodal AI untuk memverifikasi apakah objek di dalam foto merupakan burung, lalu menyajikan informasi lengkap meliputi nama umum (Bahasa Indonesia), nama ilmiah (Latin), status konservasi IUCN, perkiraan ukuran tubuh dewasa, habitat, makanan utama, serta wilayah persebaran di Indonesia.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Multi-Model Failover & Backup API Key: Dilengkapi mekanisme automatic retry dan perpindahan model otomatis (gemini-3.5-flash-lite → gemini-3.8-flash → gemini-3.1-pro-preview) serta dukungan GEMINI_API_KEY_BACKUP untuk menjaga keandalan aplikasi saat terjadi lonjakan trafik server (high demand).
+
+2. Katalog Burung Endemik Indonesia
+
+Terhubung langsung dengan iNaturalist API v1 untuk menampilkan daftar spesies burung Indonesia beserta foto referensi, taksonomi, status konservasi IUCN, dan pengayaan deskripsi spesies.
+
+Dilengkapi fitur Spesies Favorit agar pengguna dapat menyimpan daftar spesies burung yang diminati.
+
+3. Jurnal Observasi Lapangan (Offline-First)
+
+Setiap hasil identifikasi dapat disimpan ke dalam database lokal SQLite (sqflite) lengkap dengan foto tangkapan, catatan pengamatan, lokasi/koordinat peta (Flutter Map / OpenStreetMap), dan waktu observasi.
+
+Mendukung pengelolaan riwayat pengamatan (lihat detail observasi, sunting catatan, dan hapus entri).
+
+4. Beranda & Profil Aktivitas Dinamis
+
+Beranda: Menyediakan akses cepat menuju kamera identifikasi, daftar Hasil Identifikasi Saya terbaru langsung dari jurnal lokal, serta eksplorasi burung endemik Indonesia.
+
+Profil: Menampilkan ringkasan statistik aktivitas pengguna (Identifikasi Sukses dan Spesies Favorit), daftar spesies favorit tersimpan, serta penyuntingan profil lokal.
+
+🛠️ Teknologi & Paket yang Digunakan
+
+Kategori
+
+Teknologi / Paket
+
+Kegunaan
+
+Framework
+
+Flutter (Dart SDK ^3.12.1)
+
+Pengembangan antarmuka aplikasi mobile
+
+AI Vision & Text
+
+Google Gemini REST API (http)
+
+Identifikasi gambar burung & pengayaan informasi spesies
+
+Taksonomi Alam
+
+iNaturalist API v1
+
+Katalog spesies burung Indonesia & data taksonomi
+
+Kamera & Media
+
+camera, image_picker, audioplayers
+
+Live camera viewfinder, pemilihan galeri, & pemutar audio
+
+Database Lokal
+
+sqflite, path
+
+Penyimpanan jurnal observasi & profil secara lokal
+
+Peta & Lokasi
+
+flutter_map, latlong2
+
+Visualisasi peta titik observasi lapangan
+
+Konfigurasi
+
+flutter_dotenv
+
+Pengelolaan API Key secara aman melalui berkas .env
+
+📁 Struktur Proyek
+
+lib/
+├── database/
+│ └── app_database.dart # Pengelolaan SQLite (tabel jurnal observasi & profil)
+├── models/
+│ ├── bird_species.dart # Model data spesies dari katalog iNaturalist
+│ ├── identification_result.dart # Model hasil analisis AI dari Gemini
+│ └── observation_journal.dart # Model entri jurnal pengamatan lapangan
+├── screens/
+│ ├── main_navigation_screen.dart # Navigasi utama & kontrol tombol shutter tengah
+│ ├── home_screen.dart # Beranda (Hero card, hasil identifikasi saya, jelajah)
+│ ├── catalog_screen.dart # Katalog spesies burung Indonesia
+│ ├── species_detail_screen.dart # Detail lengkap spesies & status konservasi
+│ ├── identification_screen.dart # Live camera viewfinder & pratinjau foto
+│ ├── identification_result_screen.dart # Tampilan hasil identifikasi & simpan ke jurnal
+│ ├── journal_screen.dart # Daftar riwayat jurnal observasi
+│ ├── journal_detail_screen.dart # Detail & pengelolaan entri jurnal
+│ └── profile_screen.dart # Profil pengguna, statistik aktivitas, & daftar favorit
+├── services/
+│ ├── gemini_service.dart # Integrasi Gemini API (multi-model fallback & retry)
+│ ├── inaturalist_service.dart # Integrasi iNaturalist API v1
+│ ├── identification_service.dart # Orkestrasi proses identifikasi & pencocokan data
+│ └── favorite_service.dart # Manajemen daftar spesies favorit
+├── widgets/
+│ └── top_notification.dart # Komponen notifikasi ringan di bagian atas layar
+└── main.dart # Entry point aplikasi
+
+🚀 Cara Menjalankan Proyek
+
+1. Prasyarat
+
+Flutter SDK (^3.12.1 atau lebih baru)
+
+Android Studio / VS Code dengan perangkat fisik atau emulator Android (disarankan perangkat fisik untuk menguji live camera)
+
+Kunci API dari Google AI Studio
+
+2. Instalasi Dependensi
+
+git clone https://github.com/username-kamu/birdfly2.git
+cd birdfly2
+flutter pub get
+
+3. Konfigurasi Environment (.env)
+
+Buat berkas .env di direktori root proyek (sejajar dengan pubspec.yaml) lalu isi API Key Gemini Anda:
+
+GEMINI_API_KEY=masukkan_api_key_utama_anda_di_sini
+GEMINI_API_KEY_BACKUP=masukkan_api_key_cadangan_opsional_di_sini
+
+Catatan Keamanan: Pastikan berkas .env sudah tercantum di dalam .gitignore agar kunci API tidak ikut terunggah ke repositori publik.
+
+4. Jalankan Aplikasi
+
+flutter run
+
+📄 Lisensi
+
+Proyek ini dikembangkan untuk keperluan pembelajaran dan penelitian aplikasi identifikasi biodiversitas berbasis kecerdasan buatan.
