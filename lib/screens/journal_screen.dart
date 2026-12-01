@@ -1,7 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+
 import '../database/app_database.dart';
 import '../models/observation_journal.dart';
+import '../widgets/top_notification.dart';
+import 'journal_detail_screen.dart';
+import 'main_navigation_screen.dart';
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key});
@@ -11,266 +15,927 @@ class JournalScreen extends StatefulWidget {
 }
 
 class JournalScreenState extends State<JournalScreen> {
-  // Fungsi publik agar dapat dipanggil dari MainNavigationScreen saat tab dipilih
-  Future<void> refreshJournals() async {
-    setState(() {});
+  List<ObservationJournal> _journals = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    refreshJournals();
   }
 
-  Future<void> _deleteJournal(int id) async {
-    await AppDatabase.instance.deleteJournal(id);
-    refreshJournals();
+  /// Fungsi publik agar dapat dipanggil dari MainNavigationScreen saat tab dipilih
+  Future<void> refreshJournals() async {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Catatan observasi berhasil dihapus'),
-        behavior: SnackBarBehavior.floating,
+    setState(() => _isLoading = true);
+
+    final data = await AppDatabase.instance.getAllJournals();
+    if (!mounted) return;
+
+    setState(() {
+      _journals = data;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _openDetail(ObservationJournal journal) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => JournalDetailScreen(journal: journal),
       ),
+    );
+    refreshJournals();
+  }
+
+  void _showEditNotesDialog(ObservationJournal journal) {
+    if (journal.id == null) return;
+
+    final locationController = TextEditingController(
+      text: journal.location ?? '',
+    );
+    final notesController = TextEditingController(
+      text: journal.userNotes ?? '',
+    );
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Edit Catatan Lapangan',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: locationController,
+                decoration: InputDecoration(
+                  labelText: 'Lokasi Pengamatan',
+                  hintText: 'Contoh: Taman Suropati, Menteng',
+                  prefixIcon: const Icon(Icons.location_on_outlined),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: notesController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: 'Catatan Lapangan',
+                  hintText: 'Tulis perilaku atau ciri burung yang diamati...',
+                  alignLabelWithHint: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              await AppDatabase.instance.updateJournalFieldNotes(
+                journal.id!,
+                locationController.text.trim(),
+                notesController.text.trim(),
+              );
+              if (!dialogContext.mounted) return;
+              Navigator.pop(dialogContext);
+              refreshJournals();
+              if (!mounted) return;
+              TopNotification.show(
+                context,
+                'Catatan lapangan berhasil diperbarui!',
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1B5E20),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDeleteJournal(ObservationJournal journal) {
+    if (journal.id == null) return;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Hapus Observasi?',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        content: Text(
+          'Catatan pengamatan "${journal.speciesName}" akan dihapus permanen dari perangkat.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              await AppDatabase.instance.deleteJournal(journal.id!);
+              if (!dialogContext.mounted) return;
+              Navigator.pop(dialogContext);
+              refreshJournals();
+              if (!mounted) return;
+              TopNotification.show(context, 'Observasi berhasil dihapus.');
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFD32F2F),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatIndonesianDate(String rawDate) {
+    try {
+      final parsed = DateTime.parse(rawDate.trim());
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'Mei',
+        'Jun',
+        'Jul',
+        'Agu',
+        'Sep',
+        'Okt',
+        'Nov',
+        'Des',
+      ];
+      final day = parsed.day.toString().padLeft(2, '0');
+      final month = months[parsed.month - 1];
+      final year = parsed.year;
+      final hour = parsed.hour.toString().padLeft(2, '0');
+      final minute = parsed.minute.toString().padLeft(2, '0');
+      return '$day $month $year • $hour:$minute WIB';
+    } catch (_) {
+      return rawDate;
+    }
+  }
+
+  String _extractShortCode(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return 'LC';
+    final upper = raw.toUpperCase();
+    for (final code in ['CR', 'EN', 'VU', 'NT', 'LC']) {
+      if (upper.contains(code)) return code;
+    }
+    return 'LC';
+  }
+
+  _StatusPillStyle _getStatusPillStyle(String? rawStatus) {
+    final code = _extractShortCode(rawStatus);
+    final displayText = (rawStatus != null && rawStatus.trim().isNotEmpty)
+        ? rawStatus.trim()
+        : 'LC (Risiko Rendah)';
+
+    if (code == 'CR' || code == 'EN' || code == 'VU' || code == 'NT') {
+      return _StatusPillStyle(
+        label: displayText,
+        bgColor: const Color(0xFFFFECB3),
+        textColor: const Color(0xFF92400E),
+        showShield: true,
+      );
+    }
+
+    return _StatusPillStyle(
+      label: displayText,
+      bgColor: const Color(0xFFD6EEFF),
+      textColor: const Color(0xFF0369A1),
+      showShield: false,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    const primaryGreen = Color(0xFF1B5E20);
+    const softCardBg = Color(0xFFF3F5F2);
+
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
-          'Observasi Saya',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          'Observasi',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+            color: Colors.black87,
+          ),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1B5E20),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        // Action tombol refresh di kanan atas sudah dihapus
-      ),
-      body: RefreshIndicator(
-        onRefresh: refreshJournals,
-        color: const Color(0xFF1B5E20),
-        child: FutureBuilder<List<ObservationJournal>>(
-          future: AppDatabase.instance.getAllJournals(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: CircularProgressIndicator(color: Color(0xFF1B5E20)),
-              );
-            }
-
-            if (snapshot.hasError) {
-              return Center(
-                child: Text('Terjadi kesalahan: ${snapshot.error}'),
-              );
-            }
-
-            final journals = snapshot.data ?? [];
-
-            if (journals.isEmpty) {
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: IconButton(
+              onPressed: () {
+                TopNotification.show(
+                  context,
+                  'Belum ada notifikasi baru hari ini.',
+                );
+              },
+              icon: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.7,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.menu_book_outlined,
-                              size: 80,
-                              color: Colors.grey[300],
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Belum Ada Jurnal Observasi',
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.grey[700],
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Foto burung yang kamu simpan setelah proses identifikasi akan muncul di sini secara otomatis.',
-                              style: TextStyle(color: Colors.grey[500]),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
+                  const Icon(
+                    Icons.notifications_none_rounded,
+                    color: Colors.black87,
+                    size: 26,
+                  ),
+                  Positioned(
+                    top: 2,
+                    right: 3,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFD32F2F),
+                        shape: BoxShape.circle,
                       ),
                     ),
                   ),
                 ],
-              );
-            }
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator(color: primaryGreen))
+          : _journals.isEmpty
+          ? _buildEmptyState(primaryGreen)
+          : RefreshIndicator(
+              onRefresh: refreshJournals,
+              color: primaryGreen,
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 105),
+                itemCount: _journals.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 16),
+                itemBuilder: (context, index) {
+                  final journal = _journals[index];
+                  if (index == 0) {
+                    return _buildFeaturedObservationCard(
+                      journal,
+                      softCardBg,
+                      primaryGreen,
+                    );
+                  }
+                  return _buildStandardObservationCard(
+                    journal,
+                    softCardBg,
+                    primaryGreen,
+                  );
+                },
+              ),
+            ),
+    );
+  }
 
-            return ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: journals.length,
-              itemBuilder: (context, index) {
-                final item = journals[index];
-                final isHero = index == 0;
+  /// Kartu Utama (Observasi Terbaru - Indeks 0)
+  Widget _buildFeaturedObservationCard(
+    ObservationJournal journal,
+    Color softCardBg,
+    Color primaryGreen,
+  ) {
+    final formattedDate = _formatIndonesianDate(journal.date);
+    final hasLocation =
+        journal.location != null && journal.location!.trim().isNotEmpty;
+    final hasUserNotes =
+        journal.userNotes != null && journal.userNotes!.trim().isNotEmpty;
+    final statusCode = _extractShortCode(journal.conservationStatus);
 
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  elevation: isHero ? 3 : 1,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Stack(
+    return InkWell(
+      onTap: () => _openDetail(journal),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        decoration: BoxDecoration(
+          color: softCardBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.grey[200]!),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 215,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _buildLocalImage(journal.imagePath, iconSize: 48),
+
+                  // Pill Badge Kiri Atas
+                  Positioned(
+                    top: 12,
+                    left: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: primaryGreen.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Image.file(
-                            File(item.imagePath),
-                            height: isHero ? 200 : 150,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                height: 150,
-                                color: Colors.grey[200],
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.broken_image,
-                                    size: 40,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              );
-                            },
+                          Icon(
+                            Icons.auto_awesome,
+                            color: Colors.white,
+                            size: 14,
                           ),
-                          Positioned(
-                            top: 12,
-                            right: 12,
-                            child: PopupMenuButton<String>(
-                              icon: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.more_vert,
-                                  size: 18,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              onSelected: (value) {
-                                if (value == 'delete' && item.id != null) {
-                                  _deleteJournal(item.id!);
-                                }
-                              },
-                              itemBuilder: (context) => [
-                                const PopupMenuItem(
-                                  value: 'delete',
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.delete,
-                                        color: Colors.red,
-                                        size: 18,
-                                      ),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Hapus Jurnal',
-                                        style: TextStyle(color: Colors.red),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                          SizedBox(width: 5),
+                          Text(
+                            'Teridentifikasi AI',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                          Positioned(
-                            bottom: 12,
-                            left: 12,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Tombol Edit Catatan Cepat Kanan Atas
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: GestureDetector(
+                      onTap: () => _showEditNotesDialog(journal),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.edit_note_rounded,
+                          size: 21,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Bar Overlay Waktu & Status di Bawah Foto
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 18, 12, 10),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.8),
+                          ],
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.access_time_rounded,
+                            color: Colors.white,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              formattedDate,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
                               ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.7),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                item.date,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'IUCN: $statusCode',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(16),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Informasi Spesies, Lokasi & Catatan Lapangan
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              item.speciesName,
+                              journal.speciesName,
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
+                                color: Colors.black87,
                               ),
                             ),
+                            const SizedBox(height: 2),
                             Text(
-                              item.scientificName,
-                              style: const TextStyle(
-                                fontSize: 14,
+                              journal.scientificName,
+                              style: TextStyle(
+                                fontSize: 13,
                                 fontStyle: FontStyle.italic,
-                                color: Colors.grey,
+                                color: Colors.grey[600],
                               ),
                             ),
-                            if (item.notes != null &&
-                                item.notes!.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                '"${item.notes}"',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'Observasi #${journal.id ?? _journals.length}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey[700],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  if (hasLocation) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 15,
+                          color: Colors.grey[600],
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            journal.location!.trim(),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.grey[700],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+
+                  if (hasUserNotes) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      '"${journal.userNotes!.trim()}"',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontStyle: FontStyle.italic,
+                        color: Colors.black87,
+                        height: 1.35,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Kartu Daftar Observasi (Indeks 1 dst.)
+  Widget _buildStandardObservationCard(
+    ObservationJournal journal,
+    Color softCardBg,
+    Color primaryGreen,
+  ) {
+    final formattedDate = _formatIndonesianDate(journal.date);
+    final statusPill = _getStatusPillStyle(journal.conservationStatus);
+    final shortCode = _extractShortCode(journal.conservationStatus);
+    final hasLocation =
+        journal.location != null && journal.location!.trim().isNotEmpty;
+    final hasUserNotes =
+        journal.userNotes != null && journal.userNotes!.trim().isNotEmpty;
+
+    return InkWell(
+      onTap: () => _openDetail(journal),
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: softCardBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.grey[200]!),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Thumbnail Foto dengan Badge Kode Status di Pojok Kanan Bawah
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 88,
+                    height: 88,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        _buildLocalImage(journal.imagePath, iconSize: 30),
+                        Positioned(
+                          bottom: 6,
+                          right: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.72),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: Text(
+                              shortCode,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                // Detail Spesies, Tanggal & Pill Status Konservasi
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        journal.speciesName,
+                        style: const TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        journal.scientificName,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontStyle: FontStyle.italic,
+                          color: Colors.grey[600],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 13,
+                            color: Colors.grey[600],
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              formattedDate,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey[700],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusPill.bgColor,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (statusPill.showShield) ...[
+                              Icon(
+                                Icons.verified_user_outlined,
+                                size: 13,
+                                color: statusPill.textColor,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Flexible(
+                              child: Text(
+                                statusPill.label,
                                 style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey[700],
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: statusPill.textColor,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ],
-                            if (item.location != null &&
-                                item.location!.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.location_on_outlined,
-                                    size: 14,
-                                    color: Color(0xFF1B5E20),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    item.location!,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                            ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                );
-              },
-            );
-          },
+                ),
+
+                // Menu Titik Tiga
+                PopupMenuButton<String>(
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: Colors.grey[700],
+                    size: 20,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  onSelected: (value) {
+                    if (value == 'detail') {
+                      _openDetail(journal);
+                    } else if (value == 'edit') {
+                      _showEditNotesDialog(journal);
+                    } else if (value == 'delete') {
+                      _confirmDeleteJournal(journal);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    const PopupMenuItem(
+                      value: 'detail',
+                      child: Row(
+                        children: [
+                          Icon(Icons.visibility_outlined, size: 18),
+                          SizedBox(width: 8),
+                          Text('Lihat Detail'),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_note_rounded, size: 18),
+                          SizedBox(width: 8),
+                          Text('Edit Catatan'),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: Color(0xFFD32F2F),
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Hapus',
+                            style: TextStyle(color: Color(0xFFD32F2F)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            // Lokasi & Catatan Lapangan Pribadi di Bagian Bawah Kartu
+            if (hasLocation || hasUserNotes) const SizedBox(height: 10),
+
+            if (hasLocation)
+              Row(
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 15,
+                    color: Colors.grey[600],
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      journal.location!.trim(),
+                      style: TextStyle(fontSize: 12.5, color: Colors.grey[700]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+
+            if (hasUserNotes) ...[
+              const SizedBox(height: 6),
+              Text(
+                '"${journal.userNotes!.trim()}"',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontStyle: FontStyle.italic,
+                  color: Colors.black87,
+                  height: 1.35,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ],
         ),
       ),
     );
   }
+
+  Widget _buildLocalImage(String imagePath, {required double iconSize}) {
+    final file = File(imagePath);
+    if (imagePath.isNotEmpty && file.existsSync()) {
+      return Image.file(
+        file,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => Container(
+          color: Colors.grey[200],
+          child: Icon(Icons.pets, color: Colors.grey, size: iconSize),
+        ),
+      );
+    }
+    return Container(
+      color: Colors.grey[200],
+      child: Icon(Icons.pets, color: Colors.grey, size: iconSize),
+    );
+  }
+
+  Widget _buildEmptyState(Color primaryGreen) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF3F5F2),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.menu_book_rounded,
+                size: 40,
+                color: primaryGreen,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Belum Ada Observasi',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Mulai identifikasi burung liar di sekitarmu dan simpan hasil pengamatan ke jurnal ini.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13.5,
+                color: Colors.grey[600],
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: () => MainNavigationScreen.switchToTab(2),
+              icon: const Icon(Icons.camera_alt_outlined, size: 18),
+              label: const Text(
+                'Mulai Identifikasi',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryGreen,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 13,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusPillStyle {
+  final String label;
+  final Color bgColor;
+  final Color textColor;
+  final bool showShield;
+
+  const _StatusPillStyle({
+    required this.label,
+    required this.bgColor,
+    required this.textColor,
+    required this.showShield,
+  });
 }

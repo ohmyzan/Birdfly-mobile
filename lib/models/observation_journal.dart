@@ -6,6 +6,12 @@ class ObservationJournal {
   final String date;
   final String? location;
   final String? notes;
+  final String? userNotes;
+  final String? conservationStatus;
+  final String? bodyLength;
+  final String? habitat;
+  final String? diet;
+  final String? distribution;
 
   ObservationJournal({
     this.id,
@@ -15,6 +21,12 @@ class ObservationJournal {
     required this.date,
     this.location,
     this.notes,
+    this.userNotes,
+    this.conservationStatus,
+    this.bodyLength,
+    this.habitat,
+    this.diet,
+    this.distribution,
   });
 
   Map<String, dynamic> toMap() {
@@ -26,6 +38,12 @@ class ObservationJournal {
       'date': date,
       'location': location,
       'notes': notes,
+      'user_notes': userNotes,
+      'conservation_status': conservationStatus,
+      'body_length': bodyLength,
+      'habitat': habitat,
+      'diet': diet,
+      'distribution': distribution,
     };
   }
 
@@ -38,6 +56,12 @@ class ObservationJournal {
       date: map['date'],
       location: map['location'],
       notes: map['notes'],
+      userNotes: map['user_notes'],
+      conservationStatus: map['conservation_status'],
+      bodyLength: map['body_length'],
+      habitat: map['habitat'],
+      diet: map['diet'],
+      distribution: map['distribution'],
     );
   }
 }

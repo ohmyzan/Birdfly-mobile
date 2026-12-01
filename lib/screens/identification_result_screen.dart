@@ -1,8 +1,15 @@
 import 'dart:io';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import '../services/identification_service.dart';
-import '../models/observation_journal.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
 import '../database/app_database.dart';
+import '../models/observation_journal.dart';
+import '../services/identification_service.dart';
+import '../services/inaturalist_service.dart';
+import '../widgets/top_notification.dart';
+import 'main_navigation_screen.dart';
 
 class IdentificationResultScreen extends StatefulWidget {
   final FullIdentificationData identificationData;
@@ -21,48 +28,225 @@ class IdentificationResultScreen extends StatefulWidget {
 
 class _IdentificationResultScreenState
     extends State<IdentificationResultScreen> {
+  final INaturalistService _iNaturalistService = INaturalistService();
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  final MapController _mapController = MapController();
+
+  int? _resolvedTaxonId;
+  String? _englishName;
+  BirdAudioData? _audioData;
+
+  bool _isLoadingAudio = true;
   bool _isSaving = false;
+  bool _isPlaying = false;
+  Duration _duration = Duration.zero;
+  Duration _position = Duration.zero;
 
-  Future<void> _saveToJournal() async {
-    setState(() => _isSaving = true);
+  static const List<double> _waveformBars = [
+    0.35,
+    0.65,
+    0.90,
+    0.50,
+    0.80,
+    1.00,
+    0.60,
+    0.85,
+    0.45,
+    0.75,
+    0.95,
+    0.55,
+    0.40,
+    0.70,
+    0.85,
+    0.50,
+    0.65,
+    0.40,
+    0.55,
+    0.35,
+    0.60,
+    0.45,
+    0.30,
+    0.40,
+  ];
 
-    final gemini = widget.identificationData.geminiResult;
+  @override
+  void initState() {
+    super.initState();
     final species = widget.identificationData.speciesDetails;
+    _resolvedTaxonId = species?.id;
+    _englishName = species?.englishName;
+    _setupAudioListeners();
+    _loadTaxonAndAudio();
+  }
 
-    final newJournal = ObservationJournal(
-      speciesName:
-          species?.commonName ?? gemini.commonName ?? 'Burung Tidak Dikenal',
-      scientificName: species?.scientificName ?? gemini.scientificName ?? '-',
-      imagePath: widget.imageFile.path,
-      date: DateTime.now().toString().split('.')[0],
-      location: 'Lokasi Pengamatan', // Opsional
-      notes: gemini.description,
-    );
+  void _setupAudioListeners() {
+    _audioPlayer.onPlayerStateChanged.listen((state) {
+      if (!mounted) return;
+      setState(() {
+        _isPlaying = state == PlayerState.playing;
+      });
+    });
 
-    await AppDatabase.instance.insertJournal(newJournal);
+    _audioPlayer.onDurationChanged.listen((newDuration) {
+      if (!mounted) return;
+      setState(() => _duration = newDuration);
+    });
+
+    _audioPlayer.onPositionChanged.listen((newPosition) {
+      if (!mounted) return;
+      setState(() => _position = newPosition);
+    });
+
+    _audioPlayer.onPlayerComplete.listen((_) {
+      if (!mounted) return;
+      setState(() {
+        _isPlaying = false;
+        _position = Duration.zero;
+      });
+    });
+  }
+
+  Future<void> _loadTaxonAndAudio() async {
+    final gemini = widget.identificationData.geminiResult;
+    if (!gemini.isBird || !gemini.isImageValid) return;
+
+    int? taxonId = _resolvedTaxonId;
+    final scientificName =
+        gemini.scientificName ??
+        widget.identificationData.speciesDetails?.scientificName ??
+        '';
+
+    if (taxonId == null && scientificName.isNotEmpty) {
+      final matched = await _iNaturalistService.searchByScientificName(
+        scientificName,
+      );
+      if (matched != null) {
+        taxonId = matched.id;
+        _englishName ??= matched.englishName;
+      }
+    }
+
+    BirdAudioData? audio;
+    if (taxonId != null) {
+      audio = await _iNaturalistService.fetchBirdCallAudio(taxonId);
+    }
 
     if (!mounted) return;
-    setState(() => _isSaving = false);
+    setState(() {
+      _resolvedTaxonId = taxonId;
+      _audioData = audio;
+      _isLoadingAudio = false;
+    });
+  }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Hasil pengamatan berhasil disimpan ke Jurnal!'),
-        backgroundColor: Color(0xFF1B5E20),
-      ),
-    );
+  Future<void> _toggleAudioPlayback() async {
+    if (_audioData == null) return;
 
-    Navigator.pop(context); // Kembali ke halaman utama
+    try {
+      if (_isPlaying) {
+        await _audioPlayer.pause();
+      } else {
+        await _audioPlayer.play(UrlSource(_audioData!.audioUrl));
+      }
+    } catch (_) {
+      if (!mounted) return;
+      TopNotification.show(
+        context,
+        'Gagal memutar rekaman suara. Periksa koneksi internet.',
+        isError: true,
+      );
+    }
+  }
+
+  String _formatDuration(Duration d) {
+    final minutes = d.inMinutes.remainder(60).toString();
+    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  Future<void> _saveToJournal() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    await _audioPlayer.stop();
+
+    try {
+      final gemini = widget.identificationData.geminiResult;
+      final species = widget.identificationData.speciesDetails;
+
+      final String resolvedName =
+          (gemini.commonName != null && gemini.commonName!.trim().isNotEmpty)
+          ? gemini.commonName!
+          : (species?.commonName ?? 'Burung Tidak Dikenal');
+
+      final String resolvedStatus =
+          gemini.conservationStatus ??
+          species?.conservationStatus ??
+          'LC (Risiko Rendah)';
+
+      final newJournal = ObservationJournal(
+        speciesName: resolvedName,
+        scientificName: gemini.scientificName ?? species?.scientificName ?? '-',
+        imagePath: widget.imageFile.path,
+        date: DateTime.now().toString().split('.')[0],
+        location: 'Lokasi Pengamatan',
+        notes: gemini.description,
+        userNotes: '',
+        conservationStatus: resolvedStatus,
+        bodyLength: gemini.bodyLength ?? '~20 - 30 cm',
+        habitat: gemini.habitat ?? 'Hutan & Lahan Basah',
+        diet: gemini.diet ?? 'Serangga & Biji-bijian',
+        distribution: gemini.distribution ?? 'Wilayah kepulauan Indonesia',
+      );
+
+      await AppDatabase.instance.insertJournal(newJournal);
+
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+
+      MainNavigationScreen.switchToTab(3);
+      TopNotification.show(
+        context,
+        'Hasil pengamatan berhasil disimpan ke Jurnal!',
+      );
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      TopNotification.show(
+        context,
+        'Gagal menyimpan observasi: $e',
+        isError: true,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    _mapController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    const primaryGreen = Color(0xFF1B5E20);
+    const softCardBg = Color(0xFFF3F5F2);
+
     final gemini = widget.identificationData.geminiResult;
     final species = widget.identificationData.speciesDetails;
 
-    // Tampilan jika objek BUKAN burung atau gambar tidak layak
     if (!gemini.isBird || !gemini.isImageValid) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Hasil Identifikasi')),
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          title: const Text(
+            'Hasil Identifikasi',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black87,
+          elevation: 0,
+        ),
         body: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
@@ -92,11 +276,14 @@ class _IdentificationResultScreenState
                 icon: const Icon(Icons.refresh),
                 label: const Text('Pindai Ulang'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1B5E20),
+                  backgroundColor: primaryGreen,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
                   ),
                 ),
               ),
@@ -106,199 +293,450 @@ class _IdentificationResultScreenState
       );
     }
 
-    // Tampilan BERHASIL Teridentifikasi
+    final displayCommonName =
+        (gemini.commonName != null && gemini.commonName!.trim().isNotEmpty)
+        ? gemini.commonName!
+        : (species?.commonName ?? 'Tidak Diketahui');
+    final displayScientificName =
+        gemini.scientificName ?? species?.scientificName ?? '';
+    final rawStatus =
+        gemini.conservationStatus ??
+        species?.conservationStatus ??
+        'LC (Risiko Rendah)';
+    final statusCode = _extractShortCode(rawStatus);
+    final statusLabel = _extractStatusLabel(rawStatus);
+    final displayLength = gemini.bodyLength ?? '~20 - 30 cm';
+    final displayHabitat = gemini.habitat ?? 'Hutan & Lahan Basah';
+    final displayDiet = gemini.diet ?? 'Serangga & Biji-bijian';
+    final displayDistribution =
+        gemini.distribution ??
+        'Tersebar di berbagai wilayah kepulauan Indonesia.';
+
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
           'Identifikasi Burung',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+            color: Colors.black87,
+          ),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1B5E20),
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: Colors.black87,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_outlined, size: 22),
+            onPressed: () {
+              TopNotification.show(
+                context,
+                'Hasil identifikasi $displayCommonName ($displayScientificName) siap dibagikan.',
+              );
+            },
+          ),
+        ],
       ),
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 100),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 105),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Foto Utama + Badge Prediksi
-                Stack(
-                  children: [
-                    Image.file(
-                      widget.imageFile,
-                      height: 280,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                    Container(
-                      height: 280,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withOpacity(0.8),
-                          ],
+                // 1. HEADER PHOTO CARD
+                Container(
+                  height: 270,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    color: Colors.grey[200],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.file(widget.imageFile, fit: BoxFit.cover),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.35, 1.0],
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.82),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      top: 16,
-                      left: 16,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
+
+                      // Pill Badge Kiri Atas
+                      Positioned(
+                        top: 14,
+                        left: 14,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.auto_awesome,
+                                color: primaryGreen,
+                                size: 14,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                'Kandidat Utama AI',
+                                style: TextStyle(
+                                  color: primaryGreen,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1B5E20).withOpacity(0.9),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Row(
-                          children: [
-                            Icon(
-                              Icons.auto_awesome,
-                              color: Colors.white,
-                              size: 14,
+                      ),
+
+                      // Tombol Simpan Cepat Kanan Atas
+                      Positioned(
+                        top: 14,
+                        right: 14,
+                        child: GestureDetector(
+                          onTap: _isSaving ? null : _saveToJournal,
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              shape: BoxShape.circle,
                             ),
-                            SizedBox(width: 4),
+                            child: const Icon(
+                              Icons.bookmark_border_rounded,
+                              size: 20,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // Nama Spesies & Nama Ilmiah di Bawah Foto
+                      Positioned(
+                        bottom: 16,
+                        left: 16,
+                        right: 16,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (_englishName != null &&
+                                _englishName!.isNotEmpty)
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF0288D1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  _englishName!.toUpperCase(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
                             Text(
-                              'Kandidat Utama AI',
-                              style: TextStyle(
+                              displayCommonName,
+                              style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 12,
+                                fontSize: 24,
                                 fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              displayScientificName,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 15,
+                                fontStyle: FontStyle.italic,
                               ),
                             ),
                           ],
                         ),
                       ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 2. GRID SPESIFIKASI 2x2
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  childAspectRatio: 2.25,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  children: [
+                    _buildConservationSpecCard(
+                      softCardBg,
+                      primaryGreen,
+                      statusCode,
+                      statusLabel,
                     ),
-                    Positioned(
-                      bottom: 16,
-                      left: 16,
-                      right: 16,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            species?.commonName ??
-                                gemini.commonName ??
-                                'Tidak Diketahui',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            species?.scientificName ??
-                                gemini.scientificName ??
-                                '',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 16,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                        ],
-                      ),
+                    _buildSpecCard(
+                      softCardBg,
+                      primaryGreen,
+                      Icons.straighten_rounded,
+                      'Panjang Tubuh',
+                      displayLength,
+                    ),
+                    _buildSpecCard(
+                      softCardBg,
+                      primaryGreen,
+                      Icons.forest_outlined,
+                      'Habitat',
+                      displayHabitat,
+                    ),
+                    _buildSpecCard(
+                      softCardBg,
+                      primaryGreen,
+                      Icons.restaurant_outlined,
+                      'Makanan Utama',
+                      displayDiet,
                     ),
                   ],
                 ),
 
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
+                const SizedBox(height: 16),
+
+                // 3. KARTU SUARA BURUNG (BIRD CALL)
+                _buildAudioPlayerCard(softCardBg, primaryGreen),
+
+                const SizedBox(height: 16),
+
+                // 4. KARTU DESKRIPSI & CIRI FISIK
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: softCardBg,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Grid Spesifikasi Ringkas
-                      GridView.count(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisCount: 2,
-                        childAspectRatio: 2.5,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
+                      const Row(
                         children: [
-                          _buildSpecCard(
-                            Icons.security,
-                            'Status',
-                            species?.conservationStatus ?? 'LC (Risiko Rendah)',
+                          Icon(
+                            Icons.menu_book_rounded,
+                            size: 20,
+                            color: primaryGreen,
                           ),
-                          _buildSpecCard(
-                            Icons.straighten,
-                            'Ukuran',
-                            '~25 cm (Dewasa)',
-                          ),
-                          _buildSpecCard(
-                            Icons.forest,
-                            'Habitat',
-                            'Lahan Basah & Hutan',
-                          ),
-                          _buildSpecCard(
-                            Icons.restaurant,
-                            'Makanan',
-                            'Serangga & Ikan',
+                          SizedBox(width: 8),
+                          Text(
+                            'Deskripsi & Ciri Fisik',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
                           ),
                         ],
                       ),
-
-                      const SizedBox(height: 20),
-
-                      // Section Deskripsi & Ciri Fisik
-                      const Text(
-                        'Deskripsi & Ciri Fisik',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Text(
                         gemini.description ??
                             'Belum ada deskripsi lengkap untuk spesies ini.',
-                        style: TextStyle(color: Colors.grey[800], height: 1.4),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // Placeholder Wilayah Persebaran (Statik untuk MVP)
-                      const Text(
-                        'Wilayah Persebaran',
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                          color: Colors.grey[800],
+                          fontSize: 13.5,
+                          height: 1.5,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Container(
-                        height: 120,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[200],
-                          borderRadius: BorderRadius.circular(12),
-                          image: const DecorationImage(
-                            image: NetworkImage(
-                              'https://tile.openstreetmap.org/3/4/3.png',
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 5. KARTU WILAYAH PERSEBARAN (PETA INTERAKTIF + KETERANGAN GEOGRAFIS)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: softCardBg,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(
+                            Icons.explore_outlined,
+                            size: 20,
+                            color: primaryGreen,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Wilayah Persebaran',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
                             ),
-                            fit: BoxFit.cover,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: SizedBox(
+                          height: 175,
+                          width: double.infinity,
+                          child: Stack(
+                            children: [
+                              FlutterMap(
+                                mapController: _mapController,
+                                options: const MapOptions(
+                                  initialCenter: LatLng(-2.5, 118.0),
+                                  initialZoom: 4.1,
+                                  interactionOptions: InteractionOptions(
+                                    flags:
+                                        InteractiveFlag.pinchZoom |
+                                        InteractiveFlag.drag,
+                                  ),
+                                ),
+                                children: [
+                                  TileLayer(
+                                    urlTemplate:
+                                        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                                    userAgentPackageName:
+                                        'com.birdfly2.birdfly2',
+                                  ),
+                                  TileLayer(
+                                    urlTemplate:
+                                        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+                                    userAgentPackageName:
+                                        'com.birdfly2.birdfly2',
+                                  ),
+                                  if (_resolvedTaxonId != null)
+                                    TileLayer(
+                                      urlTemplate:
+                                          'https://api.inaturalist.org/v1/grid/{z}/{x}/{y}.png?taxon_id=$_resolvedTaxonId&color=forest',
+                                      userAgentPackageName:
+                                          'com.birdfly2.birdfly2',
+                                    ),
+                                ],
+                              ),
+                              Positioned(
+                                bottom: 8,
+                                left: 8,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.circle,
+                                        size: 8,
+                                        color: primaryGreen,
+                                      ),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        'Titik temuan tercatat',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    _mapController.move(
+                                      const LatLng(-2.5, 118.0),
+                                      4.1,
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(
+                                      Icons.my_location_rounded,
+                                      size: 16,
+                                      color: primaryGreen,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        child: Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            color: Colors.white.withOpacity(0.8),
-                            child: const Text(
-                              'Peta Wilayah Indonesia',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.public_rounded,
+                              size: 18,
+                              color: primaryGreen,
                             ),
-                          ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                displayDistribution,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: Colors.grey[800],
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -308,45 +746,57 @@ class _IdentificationResultScreenState
             ),
           ),
 
-          // Sticky Action Bar (Pindai Ulang & Simpan)
+          // 6. STICKY BOTTOM ACTION BUTTONS
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
             child: Container(
-              padding: const EdgeInsets.all(16),
-              color: Colors.white,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
               child: Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: const BorderSide(color: Color(0xFF1B5E20)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        await _audioPlayer.stop();
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                        }
+                      },
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: const Text(
                         'Pindai Ulang',
-                        style: TextStyle(color: Color(0xFF1B5E20)),
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.black87,
+                        backgroundColor: softCardBg,
+                        side: BorderSide(color: Colors.grey[300]!),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: ElevatedButton(
+                    child: ElevatedButton.icon(
                       onPressed: _isSaving ? null : _saveToJournal,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B5E20),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: _isSaving
+                      icon: _isSaving
+                          ? const SizedBox.shrink()
+                          : const Icon(Icons.bookmark_rounded, size: 18),
+                      label: _isSaving
                           ? const SizedBox(
                               height: 20,
                               width: 20,
@@ -359,6 +809,15 @@ class _IdentificationResultScreenState
                               'Simpan Observasi',
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryGreen,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -370,40 +829,300 @@ class _IdentificationResultScreenState
     );
   }
 
-  Widget _buildSpecCard(IconData icon, String label, String value) {
+  Widget _buildAudioPlayerCard(Color softCardBg, Color primaryGreen) {
+    final totalMs = _duration.inMilliseconds;
+    final posMs = _position.inMilliseconds;
+    final double progress = (totalMs > 0)
+        ? (posMs / totalMs).clamp(0.0, 1.0)
+        : 0.0;
+
     return Container(
-      padding: const EdgeInsets.all(10),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        color: softCardBg,
+        borderRadius: BorderRadius.circular(18),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xFF1B5E20), size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE3F2FD),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                Text(
-                  value,
+                child: const Icon(
+                  Icons.graphic_eq_rounded,
+                  color: Color(0xFF0277BD),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Suara Burung (Bird Call)',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    Text(
+                      _isLoadingAudio
+                          ? 'Mencari rekaman suara...'
+                          : (_audioData != null
+                                ? _audioData!.attribution
+                                : 'Rekaman suara belum tersedia untuk spesies ini'),
+                      style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              if (_audioData != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE1F5FE),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Audio',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0277BD),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (_audioData != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: _toggleAudioPlayback,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: primaryGreen,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        _isPlaying
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: 24,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: List.generate(_waveformBars.length, (i) {
+                              final barProgress = i / _waveformBars.length;
+                              final isActive = barProgress <= progress;
+                              return Container(
+                                width: 3,
+                                height: 22 * _waveformBars[i],
+                                decoration: BoxDecoration(
+                                  color: isActive
+                                      ? primaryGreen
+                                      : Colors.grey[300],
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              _formatDuration(_position),
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                            Text(
+                              _duration == Duration.zero
+                                  ? '--:--'
+                                  : _formatDuration(_duration),
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConservationSpecCard(
+    Color softCardBg,
+    Color primaryGreen,
+    String code,
+    String label,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: softCardBg,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.verified_user_outlined, size: 15, color: primaryGreen),
+              const SizedBox(width: 5),
+              Text(
+                'Status Konservasi',
+                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: primaryGreen,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Text(
+                  code,
                   style: const TextStyle(
-                    fontSize: 12,
+                    color: Colors.white,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildSpecCard(
+    Color softCardBg,
+    Color primaryGreen,
+    IconData icon,
+    String label,
+    String value,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: softCardBg,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 15, color: primaryGreen),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _extractShortCode(String raw) {
+    final upper = raw.toUpperCase();
+    for (final code in ['CR', 'EN', 'VU', 'NT', 'LC']) {
+      if (upper.contains(code)) return code;
+    }
+    return 'LC';
+  }
+
+  String _extractStatusLabel(String raw) {
+    final code = _extractShortCode(raw);
+    switch (code) {
+      case 'CR':
+        return 'Kritis';
+      case 'EN':
+        return 'Genting';
+      case 'VU':
+        return 'Rentan';
+      case 'NT':
+        return 'Hampir Terancam';
+      default:
+        return 'Risiko Rendah';
+    }
   }
 }

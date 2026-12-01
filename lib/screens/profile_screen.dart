@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../database/app_database.dart';
+import '../services/favorite_service.dart';
+import '../widgets/top_notification.dart';
+import 'main_navigation_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  State<ProfileScreen> createState() => ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic> _profile = {
     'name': 'Pengguna BirdFly',
     'role': 'Pengamat Burung Pemula',
@@ -18,10 +22,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _loadProfileData();
+    FavoriteService.instance.init();
+    loadProfileData();
   }
 
-  Future<void> _loadProfileData() async {
+  Future<void> loadProfileData() async {
+    await FavoriteService.instance.init();
     final profile = await AppDatabase.instance.getProfile();
     final journals = await AppDatabase.instance.getAllJournals();
     if (!mounted) return;
@@ -32,45 +38,78 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showEditProfileDialog() {
-    final nameController = TextEditingController(text: _profile['name']);
-    final roleController = TextEditingController(text: _profile['role']);
+    final nameController = TextEditingController(
+      text: _profile['name'] ?? 'Pengguna BirdFly',
+    );
+    final roleController = TextEditingController(
+      text: _profile['role'] ?? 'Pengamat Burung Pemula',
+    );
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit Profil Lokal'),
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Edit Profil',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(labelText: 'Nama'),
+              decoration: InputDecoration(
+                labelText: 'Nama Lengkap',
+                prefixIcon: const Icon(Icons.person_outline_rounded),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
+            const SizedBox(height: 14),
             TextField(
               controller: roleController,
-              decoration: const InputDecoration(labelText: 'Status / Peran'),
+              decoration: InputDecoration(
+                labelText: 'Status / Peran',
+                prefixIcon: const Icon(Icons.badge_outlined),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () async {
+              final cleanName = nameController.text.trim().isEmpty
+                  ? 'Pengguna BirdFly'
+                  : nameController.text.trim();
+              final cleanRole = roleController.text.trim().isEmpty
+                  ? 'Pengamat Burung Pemula'
+                  : roleController.text.trim();
+
               await AppDatabase.instance.updateProfile(
-                nameController.text,
-                roleController.text,
+                cleanName,
+                cleanRole,
                 null,
               );
+              if (!dialogContext.mounted) return;
+              Navigator.pop(dialogContext);
+              await loadProfileData();
               if (!mounted) return;
-              Navigator.pop(context);
-              _loadProfileData();
+              TopNotification.show(context, 'Profil berhasil diperbarui!');
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1B5E20),
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             child: const Text('Simpan'),
           ),
@@ -79,88 +118,447 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        title: const Text(
-          'Profil Saya',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1B5E20),
-        elevation: 0,
+  void _showFavoritesBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const CircleAvatar(
-              radius: 40,
-              backgroundColor: Color(0xFF1B5E20),
-              child: Icon(Icons.person, size: 50, color: Colors.white),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              _profile['name'] ?? 'Pengguna',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              _profile['role'] ?? '',
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _showEditProfileDialog,
-              icon: const Icon(Icons.edit, size: 16),
-              label: const Text('Edit Profil'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF1B5E20),
-                side: const BorderSide(color: Color(0xFF1B5E20)),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Card Statistik
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    'Identifikasi Sukses',
-                    '$_totalJournals',
-                    Icons.center_focus_strong,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildStatCard(
-                    'Penyimpanan',
-                    'Lokal',
-                    Icons.sd_storage,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // Menu Pengaturan Tambahan
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
+      builder: (_) {
+        return ValueListenableBuilder<List<FavoriteBird>>(
+          valueListenable: FavoriteService.instance.favoritesNotifier,
+          builder: (context, currentFavorites, _) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildMenuItem(Icons.language, 'Bahasa', 'Indonesia'),
-                  const Divider(height: 1),
-                  _buildMenuItem(
-                    Icons.info_outline,
-                    'Tentang BirdFly',
-                    'Versi 1.0.0 (MVP)',
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
                   ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Spesies Favorit Saya',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        '${currentFavorites.length} Spesies',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF1B5E20),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (currentFavorites.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: Center(
+                        child: Text(
+                          'Belum ada spesies favorit. Ketuk ikon hati pada Katalog Burung untuk menyimpannya.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Flexible(
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: currentFavorites.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final item = currentFavorites[index];
+                          return Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3F5F2),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: SizedBox(
+                                    width: 48,
+                                    height: 48,
+                                    child: item.imageUrl != null
+                                        ? Image.network(
+                                            item.imageUrl!,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, _, _) =>
+                                                Container(
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(
+                                                    Icons.pets,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                          )
+                                        : Container(
+                                            color: Colors.grey[200],
+                                            child: const Icon(
+                                              Icons.pets,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.commonName,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14.5,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        item.scientificName,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontStyle: FontStyle.italic,
+                                          color: Colors.grey[600],
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.favorite_rounded,
+                                    color: Color(0xFFD32F2F),
+                                    size: 20,
+                                  ),
+                                  onPressed: () {
+                                    FavoriteService.instance.removeFavorite(
+                                      item.scientificName,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                 ],
               ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showAboutAppSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Tentang BirdFly',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'BirdFly adalah aplikasi identifikasi spesies burung berbasis kecerdasan buatan (Gemini AI) yang terintegrasi dengan katalog taksonomi iNaturalist serta jurnal pengamatan lapangan offline.',
+              style: TextStyle(
+                fontSize: 13.5,
+                color: Colors.grey[700],
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _buildInfoRow('Versi Aplikasi', '1.0.0'),
+            const Divider(height: 18),
+            _buildInfoRow('Penyimpanan Jurnal', 'SQLite Lokal (Offline-First)'),
+            const Divider(height: 18),
+            _buildInfoRow('Sumber Taksonomi', 'iNaturalist API v1'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: TextStyle(fontSize: 13, color: Colors.grey[600])),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF1B5E20),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const primaryGreen = Color(0xFF1B5E20);
+    const softCardBg = Color(0xFFF3F5F2);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text(
+          'Profil',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+            color: Colors.black87,
+          ),
+        ),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: RefreshIndicator(
+        onRefresh: loadProfileData,
+        color: primaryGreen,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 105),
+          child: ValueListenableBuilder<List<FavoriteBird>>(
+            valueListenable: FavoriteService.instance.favoritesNotifier,
+            builder: (context, favorites, _) {
+              final favoritesCount = favorites.length;
+
+              return Column(
+                children: [
+                  // 1. HEADER PROFIL PENGGUNA
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: primaryGreen.withValues(alpha: 0.2),
+                        width: 2,
+                      ),
+                    ),
+                    child: const CircleAvatar(
+                      radius: 44,
+                      backgroundColor: primaryGreen,
+                      child: Icon(
+                        Icons.person_rounded,
+                        size: 52,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    _profile['name'] ?? 'Pengguna BirdFly',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _profile['role'] ?? 'Pengamat Burung Pemula',
+                    style: TextStyle(fontSize: 13.5, color: Colors.grey[600]),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 14),
+                  TextButton.icon(
+                    onPressed: _showEditProfileDialog,
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      size: 16,
+                      color: primaryGreen,
+                    ),
+                    label: const Text(
+                      'Edit Profil',
+                      style: TextStyle(
+                        color: primaryGreen,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      backgroundColor: softCardBg,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 26),
+
+                  // 2. RINGKASAN AKTIVITAS (2 KARTU DINAMIS)
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Aktivitas Saya',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildCleanStatCard(
+                          icon: Icons.center_focus_strong_outlined,
+                          count: '$_totalJournals',
+                          label: 'Identifikasi Sukses',
+                          onTap: () => MainNavigationScreen.switchToTab(3),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildCleanStatCard(
+                          icon: Icons.favorite_border_rounded,
+                          count: '$favoritesCount',
+                          label: 'Spesies Favorit',
+                          onTap: _showFavoritesBottomSheet,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  // 3. MENU VERTIKAL FUNGSIONAL (SEMUA DAPAT DIAKSES)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.grey[200]!),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        _buildMenuItem(
+                          icon: Icons.favorite_border_rounded,
+                          title: 'Spesies Favorit Saya',
+                          subtitle: '$favoritesCount spesies burung tersimpan',
+                          onTap: _showFavoritesBottomSheet,
+                        ),
+                        Divider(height: 1, color: Colors.grey[200]),
+                        _buildMenuItem(
+                          icon: Icons.menu_book_outlined,
+                          title: 'Riwayat Observasi',
+                          subtitle:
+                              '$_totalJournals catatan identifikasi lapangan',
+                          onTap: () => MainNavigationScreen.switchToTab(3),
+                        ),
+                        Divider(height: 1, color: Colors.grey[200]),
+                        _buildMenuItem(
+                          icon: Icons.info_outline_rounded,
+                          title: 'Tentang BirdFly',
+                          subtitle: 'Informasi aplikasi & sumber data (v1.0.0)',
+                          onTap: _showAboutAppSheet,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCleanStatCard({
+    required IconData icon,
+    required String count,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    const primaryGreen = Color(0xFF1B5E20);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3F5F2),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: primaryGreen, size: 24),
+            const SizedBox(height: 10),
+            Text(
+              count,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              textAlign: TextAlign.center,
             ),
           ],
         ),
@@ -168,40 +566,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStatCard(String label, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+  Widget _buildMenuItem({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF3F5F2),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: const Color(0xFF1B5E20), size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 12.5, color: Colors.grey[600]),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Colors.grey[500],
+              size: 22,
+            ),
+          ],
+        ),
       ),
-      child: Column(
-        children: [
-          Icon(icon, color: const Color(0xFF1B5E20)),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMenuItem(IconData icon, String title, String subtitle) {
-    return ListTile(
-      leading: Icon(icon, color: const Color(0xFF1B5E20)),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(fontSize: 12, color: Colors.grey),
-      ),
-      trailing: const Icon(Icons.chevron_right, size: 20),
     );
   }
 }

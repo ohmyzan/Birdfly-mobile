@@ -36,11 +36,15 @@ dependencies:
   cupertino_icons: ^1.0.9
 
   # Paket Utama BirdFly
-  image_picker: ^1.1.2 # Mengambil foto kamera & galeri
+  image_picker: ^1.1.2 # Mengambil foto galeri
+  camera: ^0.11.0+2 # Live camera viewfinder langsung saat tab Kamera dibuka
   http: ^1.2.1 # Request API ke Gemini & iNaturalist
   sqflite: ^2.3.3+1 # Database SQLite lokal untuk jurnal
   path: ^1.9.1 # Pengelolaan path SQLite & berkas
   flutter_dotenv: ^5.1.0 # Membaca file .env untuk API Key
+  audioplayers: ^6.8.1
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:

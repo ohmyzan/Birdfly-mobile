@@ -3,6 +3,11 @@ class IdentificationResult {
   final bool isImageValid;
   final String? commonName;
   final String? scientificName;
+  final String? conservationStatus;
+  final String? bodyLength;
+  final String? habitat;
+  final String? diet;
+  final String? distribution;
   final String? description;
   final String? rejectionReason;
 
@@ -11,6 +16,11 @@ class IdentificationResult {
     required this.isImageValid,
     this.commonName,
     this.scientificName,
+    this.conservationStatus,
+    this.bodyLength,
+    this.habitat,
+    this.diet,
+    this.distribution,
     this.description,
     this.rejectionReason,
   });
@@ -21,6 +31,11 @@ class IdentificationResult {
       isImageValid: json['is_image_valid'] ?? false,
       commonName: json['common_name'],
       scientificName: json['scientific_name'],
+      conservationStatus: json['conservation_status'],
+      bodyLength: json['body_length'],
+      habitat: json['habitat'],
+      diet: json['diet'],
+      distribution: json['distribution'],
       description: json['description'],
       rejectionReason: json['rejection_reason'],
     );

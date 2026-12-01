@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'home_screen.dart';
+
 import 'catalog_screen.dart';
+import 'home_screen.dart';
 import 'identification_screen.dart';
 import 'journal_screen.dart';
 import 'profile_screen.dart';
@@ -8,39 +9,91 @@ import 'profile_screen.dart';
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
 
-  static _MainNavigationScreenState? of(BuildContext context) =>
-      context.findAncestorStateOfType<_MainNavigationScreenState>();
+  static void switchToTab(int index) {
+    _MainNavigationScreenState._instance?.setTab(index);
+  }
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  static _MainNavigationScreenState? _instance;
+
   int _selectedIndex = 0;
+
+  final GlobalKey<HomeScreenState> _homeKey = GlobalKey<HomeScreenState>();
+
+  final GlobalKey<IdentificationScreenState> _identificationKey =
+      GlobalKey<IdentificationScreenState>();
+
   final GlobalKey<JournalScreenState> _journalKey =
       GlobalKey<JournalScreenState>();
 
+  final GlobalKey<ProfileScreenState> _profileKey =
+      GlobalKey<ProfileScreenState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _instance = this;
+  }
+
+  @override
+  void dispose() {
+    if (_instance == this) {
+      _instance = null;
+    }
+    super.dispose();
+  }
+
   void setTab(int index) {
+    final previousIndex = _selectedIndex;
+
     setState(() {
       _selectedIndex = index;
     });
-    if (index == 3) {
-      // Otomatis memperbarui daftar jurnal saat tab Observasi dibuka
+
+    // Kelola siklus hidup kamera agar hemat baterai & langsung nyala saat tab Kamera dibuka
+    if (index == 2) {
+      _identificationKey.currentState?.activateCamera();
+    } else if (previousIndex == 2) {
+      _identificationKey.currentState?.pauseCamera();
+    }
+
+    if (index == 0) {
+      _homeKey.currentState?.refreshRecentIdentifications();
+    } else if (index == 3) {
       _journalKey.currentState?.refreshJournals();
+    } else if (index == 4) {
+      _profileKey.currentState?.loadProfileData();
+    }
+  }
+
+  void _onCenterCameraButtonPressed() {
+    if (_selectedIndex == 2) {
+      // Jika sudah di layar kamera, tombol hijau tengah berfungsi sebagai Shutter / Proses Identifikasi
+      _identificationKey.currentState?.handlePrimaryShutterAction();
+    } else {
+      // Jika dari tab lain, langsung buka tab kamera aktif
+      setTab(2);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final screens = [
-      const HomeScreen(),
+      HomeScreen(key: _homeKey),
       const CatalogScreen(),
-      const IdentificationScreen(),
+      IdentificationScreen(key: _identificationKey),
       JournalScreen(key: _journalKey),
-      const ProfileScreen(),
+      ProfileScreen(key: _profileKey),
     ];
 
+    final isCameraTab = _selectedIndex == 2;
+
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
@@ -64,11 +117,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => setTab(2),
+        onPressed: _onCenterCameraButtonPressed,
         backgroundColor: const Color(0xFF1B5E20),
-        elevation: 3,
-        shape: const CircleBorder(),
-        child: const Icon(Icons.camera_alt, color: Colors.white, size: 28),
+        elevation: 4,
+        shape: CircleBorder(
+          side: BorderSide(
+            color: isCameraTab ? Colors.white : Colors.transparent,
+            width: isCameraTab ? 3.0 : 0.0,
+          ),
+        ),
+        child: Icon(
+          isCameraTab ? Icons.camera : Icons.camera_alt,
+          color: Colors.white,
+          size: 30,
+        ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
@@ -81,6 +143,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     int index,
   ) {
     final isSelected = _selectedIndex == index;
+
     return InkWell(
       onTap: () => setTab(index),
       child: Column(
