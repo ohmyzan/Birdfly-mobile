@@ -2,6 +2,61 @@
 
 Dokumen ini menjelaskan alur penggunaan fitur BirdFly dari sudut pandang pengguna.
 
+## Diagram Alur Fitur
+
+```mermaid
+flowchart TD
+    start["Buka BirdFly"] --> home["Beranda dan navigasi utama"]
+    home --> choose{"Pilih fitur"}
+
+    choose -->|Identifikasi| identify["Buka kamera atau galeri"]
+    identify --> photo["Tinjau dan kirim foto"]
+    photo --> gemini["Gemini memvalidasi dan mengenali burung"]
+    gemini --> valid{"Foto valid dan objek burung?"}
+    valid -->|Tidak| rejected["Tampilkan alasan hasil tidak valid"]
+    valid -->|Ya| taxon["Cari data taksonomi di iNaturalist"]
+    taxon --> result["Tampilkan hasil identifikasi"]
+    result --> resultAudio{"Rekaman suara tersedia?"}
+    resultAudio -->|Ya| playResultAudio["Putar rekaman suara"]
+    resultAudio -->|Tidak| save{"Simpan ke Jurnal Observasi?"}
+    playResultAudio --> save
+    save -->|Ya| saved["Simpan foto dan hasil ke penyimpanan lokal"]
+    save -->|Tidak| choose
+    saved --> choose
+    rejected --> identify
+
+    choose -->|Katalog| catalog["Cari atau jelajahi katalog burung"]
+    catalog --> inatCatalog["Muat spesies dari iNaturalist"]
+    inatCatalog --> species["Buka detail spesies"]
+    species --> speciesAudio{"Rekaman suara tersedia?"}
+    speciesAudio -->|Ya| playSpeciesAudio["Putar rekaman suara"]
+    speciesAudio -->|Tidak| favorite{"Ubah status favorit?"}
+    playSpeciesAudio --> favorite
+    favorite -->|Ya| favoriteStore["Simpan perubahan melalui FavoriteService"]
+    favorite -->|Tidak| choose
+    favoriteStore --> choose
+
+    choose -->|Jurnal| journal["Buka daftar jurnal lokal"]
+    journal --> journalDetail["Lihat detail pengamatan"]
+    journalDetail --> journalAudio{"Rekaman suara tersedia?"}
+    journalAudio -->|Ya| playJournalAudio["Putar rekaman suara"]
+    journalAudio -->|Tidak| journalAction{"Edit atau hapus catatan?"}
+    playJournalAudio --> journalAction
+    journalAction -->|Edit| updateJournal["Simpan lokasi atau catatan yang diperbarui"]
+    journalAction -->|Hapus| deleteJournal["Hapus setelah konfirmasi"]
+    journalAction -->|Tidak| choose
+    updateJournal --> choose
+    deleteJournal --> choose
+
+    choose -->|Profil| profile["Lihat profil, statistik, dan favorit"]
+    profile --> profileAction{"Edit profil atau lihat favorit?"}
+    profileAction -->|Edit profil| updateProfile["Simpan perubahan profil lokal"]
+    profileAction -->|Lihat favorit| favorites["Tampilkan daftar spesies favorit"]
+    profileAction -->|Tidak| choose
+    updateProfile --> choose
+    favorites --> choose
+```
+
 ## Navigasi utama
 
 Navigasi utama menyediakan Beranda, Katalog, Identifikasi, Jurnal Observasi, dan Profil. Tombol kamera di tengah navigasi membuka fitur Identifikasi. Saat pengguna berpindah dari tab kamera, kamera dijeda untuk menghemat sumber daya.
