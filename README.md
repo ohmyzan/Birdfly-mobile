@@ -46,42 +46,21 @@
 
 ## 📁 Struktur Proyek
 
-```text
-lib/
-├── theme/
-│   ├── app_colors.dart                # Central color palette for the app
-│   └── app_theme.dart                 # Shared Material theme configuration
-├── database/
-│   └── app_database.dart               # Pengelolaan SQLite (tabel jurnal observasi & profil)
-├── models/
-│   ├── bird_species.dart               # Model data spesies dari katalog iNaturalist
-│   ├── identification_result.dart      # Model hasil analisis AI dari Gemini
-│   └── observation_journal.dart        # Model entri jurnal pengamatan lapangan
-├── screens/
-│   ├── main_navigation_screen.dart     # Navigasi utama & kontrol tombol shutter tengah
-│   ├── home_screen.dart                # Beranda (Hero card, hasil identifikasi saya, jelajah)
-│   ├── catalog_screen.dart             # Katalog spesies burung Indonesia
-│   ├── species_detail_screen.dart      # Detail lengkap spesies & status konservasi
-│   ├── identification_screen.dart      # Live camera viewfinder & pratinjau foto
-│   ├── identification_result_screen.dart # Tampilan hasil identifikasi & simpan ke jurnal
-│   ├── journal_screen.dart             # Daftar riwayat jurnal observasi
-│   ├── journal_detail_screen.dart      # Detail & pengelolaan entri jurnal
-│   └── profile_screen.dart             # Profil pengguna, statistik aktivitas, & daftar favorit
-├── services/
-│   ├── bird_call_player.dart            # Pemutar suara lintas platform
-│   ├── bird_call_player_web.dart        # Pemutaran audio browser tanpa pipeline Web Audio
-│   ├── bird_call_player_stub.dart       # Implementasi pengganti untuk platform non-web
-│   ├── gemini_service.dart             # Integrasi Gemini API (multi-model fallback & retry)
-│   ├── inaturalist_service.dart        # Integrasi iNaturalist API v1
-│   ├── identification_service.dart     # Orkestrasi proses identifikasi & pencocokan data
-│   └── favorite_service.dart           # Manajemen daftar spesies favorit
-├── widgets/
-│   ├── cross_platform_image.dart        # Image widget for mobile and web
-│   └── top_notification.dart            # Komponen notifikasi ringan di bagian atas layar
-└── main.dart                           # Entry point aplikasi
-```
+Bagan struktur direktori dan penjelasan setiap bagian proyek tersedia di [Arsitektur Aplikasi](docs/ARCHITECTURE.md#struktur-proyek).
 
-Warna antarmuka dikelola di `lib/theme/app_colors.dart`, sedangkan konfigurasi Material berada di `lib/theme/app_theme.dart`. Gunakan token di sana saat menambahkan atau mengubah warna agar tampilannya konsisten di seluruh layar. Pemutar suara menggunakan elemen audio bawaan browser untuk sumber iNaturalist yang tidak mengizinkan akses CORS untuk Web Audio.
+---
+
+## 📚 Panduan Dokumentasi
+
+Dokumen berikut menjelaskan bagian-bagian utama proyek BirdFly:
+
+| Dokumen | Isi |
+| :--- | :--- |
+| [Integrasi API](docs/API_INTEGRATION.md) | Konfigurasi dan alur integrasi Gemini serta iNaturalist, termasuk penggunaan kunci API dan penanganan respons. |
+| [Arsitektur Aplikasi](docs/ARCHITECTURE.md) | Struktur komponen Flutter dan alur data identifikasi, katalog, jurnal, favorit, serta pemutaran audio. |
+| [Kontributor](docs/CONTRIBUTORS.md) | Daftar kontributor proyek dan perannya. |
+
+README ini menjadi panduan utama untuk fitur, teknologi, konfigurasi, dan cara menjalankan aplikasi. Mulai dari dokumen di atas jika ingin memahami detail teknis atau mengetahui penanggung jawab dokumentasi.
 
 ---
 
