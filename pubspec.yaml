@@ -33,15 +33,15 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.9
+  cupertino_icons: ^2.0.0
 
   # Paket Utama BirdFly
   image_picker: ^1.1.2 # Mengambil foto galeri
-  camera: ^0.11.0+2 # Live camera viewfinder langsung saat tab Kamera dibuka
+  camera: ^0.12.0+2 # Live camera viewfinder langsung saat tab Kamera dibuka
   http: ^1.2.1 # Request API ke Gemini & iNaturalist
   sqflite: ^2.3.3+1 # Database SQLite lokal untuk jurnal
   path: ^1.9.1 # Pengelolaan path SQLite & berkas
-  flutter_dotenv: ^5.1.0 # Membaca file .env untuk API Key
+  flutter_dotenv: ^6.0.2 # Membaca file .env untuk API Key
   audioplayers: ^6.8.1
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
