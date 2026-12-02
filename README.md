@@ -39,7 +39,8 @@
 | **Kamera & Media**   | `camera`, `image_picker`, `audioplayers` | _Live camera viewfinder_, pemilihan galeri, & pemutar audio |
 | **Database Lokal**   | `sqflite`, `path`                        | Penyimpanan jurnal observasi & profil secara lokal          |
 | **Peta & Lokasi**    | `flutter_map`, `latlong2`                | Visualisasi peta titik observasi lapangan                   |
-| **Konfigurasi**      | `flutter_dotenv`                         | Pengelolaan API Key secara aman melalui berkas `.env`       |
+| **Audio Web**       | `web`                                    | Pemutaran suara lintas-origin di browser                    |
+| **Konfigurasi**      | `flutter_dotenv`                         | Konfigurasi API key lokal untuk pengembangan                 |
 
 ---
 
@@ -67,6 +68,9 @@ lib/
 │   ├── journal_detail_screen.dart      # Detail & pengelolaan entri jurnal
 │   └── profile_screen.dart             # Profil pengguna, statistik aktivitas, & daftar favorit
 ├── services/
+│   ├── bird_call_player.dart            # Pemutar suara lintas platform
+│   ├── bird_call_player_web.dart        # Pemutaran audio browser tanpa pipeline Web Audio
+│   ├── bird_call_player_stub.dart       # Implementasi pengganti untuk platform non-web
 │   ├── gemini_service.dart             # Integrasi Gemini API (multi-model fallback & retry)
 │   ├── inaturalist_service.dart        # Integrasi iNaturalist API v1
 │   ├── identification_service.dart     # Orkestrasi proses identifikasi & pencocokan data
@@ -77,7 +81,7 @@ lib/
 └── main.dart                           # Entry point aplikasi
 ```
 
-Warna antarmuka dikelola di `lib/theme/app_colors.dart`, sedangkan konfigurasi Material berada di `lib/theme/app_theme.dart`. Gunakan token di sana saat menambahkan atau mengubah warna agar tampilannya konsisten di seluruh layar.
+Warna antarmuka dikelola di `lib/theme/app_colors.dart`, sedangkan konfigurasi Material berada di `lib/theme/app_theme.dart`. Gunakan token di sana saat menambahkan atau mengubah warna agar tampilannya konsisten di seluruh layar. Pemutar suara menggunakan elemen audio bawaan browser untuk sumber iNaturalist yang tidak mengizinkan akses CORS untuk Web Audio.
 
 ---
 
@@ -86,33 +90,65 @@ Warna antarmuka dikelola di `lib/theme/app_colors.dart`, sedangkan konfigurasi M
 ### 1. Prasyarat
 
 - Flutter SDK (`^3.12.1` atau lebih baru)
-- Android Studio / VS Code dengan perangkat fisik atau emulator Android (disarankan perangkat fisik untuk menguji _live camera_)
-- Kunci API dari [Google AI Studio](https://aistudio.google.com/)
+- Android Studio / VS Code
+- Perangkat fisik atau emulator Android untuk menjalankan aplikasi mobile
+- Kunci API Gemini dari [Google AI Studio](https://aistudio.google.com/)
 
-### 2. Instalasi Dependensi
+### 2. Clone repositori
 
 ```bash
-git clone https://github.com/username-kamu/birdfly2.git
-cd birdfly2
+git clone https://github.com/ohmyzan/Birdfly-mobile.git
+cd Birdfly-mobile
+```
+
+### 3. Buat dan isi berkas `.env`
+
+Salin `.env.example` menjadi `.env` di direktori root proyek, sejajar dengan `pubspec.yaml`.
+
+macOS / Linux:
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Buka `.env`, lalu ganti placeholder `YOUR_GEMINI_API_KEY` dengan API key milik Anda. `GEMINI_API_KEY_BACKUP` opsional dan boleh dibiarkan kosong.
+
+```env
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+GEMINI_API_KEY_BACKUP=
+```
+
+`.env` sudah diabaikan oleh `.gitignore`; jangan commit atau membagikan berkas tersebut. `.env.example` hanya berisi placeholder dan aman untuk disimpan di repositori.
+
+> **Penting:** Flutter menyertakan asset `.env` ke dalam build aplikasi. Karena itu, `.env` mencegah key masuk ke Git, tetapi **tidak** merahasiakan key dari pengguna aplikasi yang sudah dibangun. Gunakan key terbatas untuk pengembangan; untuk aplikasi publik/produksi, panggil Gemini melalui backend yang mengelola key di server.
+
+### 4. Instal dependensi
+
+```bash
 flutter pub get
 ```
 
-### 3. Konfigurasi Environment (`.env`)
+### 5. Jalankan aplikasi
 
-Buat berkas `.env` di direktori _root_ proyek (sejajar dengan `pubspec.yaml`) lalu isi API Key Gemini Anda:
-
-```env
-GEMINI_API_KEY=masukkan_api_key_utama_anda_di_sini
-GEMINI_API_KEY_BACKUP=masukkan_api_key_cadangan_opsional_di_sini
-```
-
-> **Catatan Keamanan:** Pastikan berkas `.env` sudah tercantum di dalam `.gitignore` agar kunci API tidak ikut terunggah ke repositori publik.
-
-### 4. Jalankan Aplikasi
+Mobile (dengan perangkat/emulator aktif):
 
 ```bash
 flutter run
 ```
+
+Chrome:
+
+```bash
+flutter run -d chrome
+```
+
+Jika perintah `flutter run` tidak menemukan target, periksa target yang tersedia dengan `flutter devices`.
 
 ---
 

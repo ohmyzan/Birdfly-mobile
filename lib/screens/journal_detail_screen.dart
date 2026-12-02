@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../theme/app_colors.dart';
 import '../database/app_database.dart';
 import '../models/observation_journal.dart';
+import '../services/bird_call_player.dart';
 import '../services/inaturalist_service.dart';
 import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
@@ -21,7 +22,7 @@ class JournalDetailScreen extends StatefulWidget {
 
 class _JournalDetailScreenState extends State<JournalDetailScreen> {
   final INaturalistService _iNaturalistService = INaturalistService();
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final BirdCallPlayer _audioPlayer = BirdCallPlayer();
   final MapController _mapController = MapController();
 
   late String _location;
@@ -101,6 +102,16 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
         _position = Duration.zero;
       });
     });
+
+    _audioPlayer.onError.listen((error) {
+      debugPrint('Gagal memutar rekaman suara: $error');
+      if (!mounted) return;
+      TopNotification.show(
+        context,
+        BirdCallPlayer.playbackErrorMessage,
+        isError: true,
+      );
+    });
   }
 
   Future<void> _loadTaxonAndAudio() async {
@@ -136,13 +147,14 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
       if (_isPlaying) {
         await _audioPlayer.pause();
       } else {
-        await _audioPlayer.play(UrlSource(_audioData!.audioUrl));
+        await _audioPlayer.play(_audioData!.audioUrl);
       }
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Gagal memutar rekaman suara: $error');
       if (!mounted) return;
       TopNotification.show(
         context,
-        'Gagal memutar rekaman suara. Periksa koneksi internet.',
+        BirdCallPlayer.playbackErrorMessage,
         isError: true,
       );
     }
