@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/bird_species.dart';
 
+/// Data spesies minimal yang disimpan fitur Favorit untuk ditampilkan kembali.
 class FavoriteBird {
   final String scientificName;
   final String commonName;
@@ -18,6 +19,7 @@ class FavoriteBird {
     this.conservationStatus,
   });
 
+  /// Mengubah data Favorit menjadi JSON sebelum ditulis ke berkas lokal.
   Map<String, dynamic> toJson() => {
     'scientificName': scientificName,
     'commonName': commonName,
@@ -25,6 +27,7 @@ class FavoriteBird {
     'conservationStatus': conservationStatus,
   };
 
+  /// Membaca data Favorit dari JSON lokal menjadi objek yang digunakan layar.
   factory FavoriteBird.fromJson(Map<String, dynamic> json) {
     return FavoriteBird(
       scientificName: (json['scientificName'] ?? '').toString(),
@@ -35,6 +38,7 @@ class FavoriteBird {
   }
 }
 
+/// Layanan fitur Favorit: menyimpan daftar spesies lokal dan memberi tahu layar saat berubah.
 class FavoriteService {
   FavoriteService._();
   static final FavoriteService instance = FavoriteService._();
@@ -49,6 +53,7 @@ class FavoriteService {
     return File('$dbDir/favorite_species.json');
   }
 
+  /// Memuat daftar Favorit saat pertama kali dibutuhkan, agar katalog/profil dapat menampilkannya.
   Future<void> init() async {
     if (_isInitialized) return;
     _isInitialized = true;
@@ -77,12 +82,14 @@ class FavoriteService {
     } catch (_) {}
   }
 
+  /// Memeriksa status tombol favorit untuk spesies di katalog atau detail.
   bool isFavorite(String scientificName) {
     return favoritesNotifier.value.any(
       (item) => item.scientificName == scientificName,
     );
   }
 
+  /// Aksi tombol favorit: menambah spesies yang belum tersimpan atau menghapus yang sudah ada.
   Future<bool> toggleFavorite(BirdSpecies bird) async {
     await init();
     final current = List<FavoriteBird>.from(favoritesNotifier.value);
@@ -112,6 +119,7 @@ class FavoriteService {
     return added;
   }
 
+  /// Menghapus satu spesies Favorit berdasarkan identitas nama ilmiahnya.
   Future<void> removeFavorite(String scientificName) async {
     await init();
     final current = List<FavoriteBird>.from(favoritesNotifier.value)

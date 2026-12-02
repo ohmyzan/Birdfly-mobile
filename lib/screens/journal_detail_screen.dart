@@ -11,6 +11,7 @@ import '../services/inaturalist_service.dart';
 import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
 
+/// Fitur Detail Jurnal: melihat foto dan data observasi, mengedit catatan, serta memutar audio.
 class JournalDetailScreen extends StatefulWidget {
   final ObservationJournal journal;
 
@@ -114,6 +115,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
     });
   }
 
+  /// Mencocokkan nama ilmiah catatan ke iNaturalist agar rekaman suara dapat dimuat.
   Future<void> _loadTaxonAndAudio() async {
     final scientificName = widget.journal.scientificName.trim();
     if (scientificName.isEmpty || scientificName == '-') {
@@ -194,6 +196,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
     }
   }
 
+  /// Aksi Edit Catatan: menyimpan perubahan lokasi dan catatan lapangan observasi ini.
   void _showEditNotesDialog() {
     final locationController = TextEditingController(text: _location);
     final notesController = TextEditingController(text: _userNotes);
@@ -286,6 +289,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
     );
   }
 
+  /// Aksi Hapus: menghapus entri jurnal ini hanya setelah konfirmasi pengguna.
   Future<void> _confirmDelete() async {
     final shouldDelete = await showDialog<bool>(
       context: context,

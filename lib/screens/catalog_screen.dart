@@ -8,6 +8,7 @@ import '../services/inaturalist_service.dart';
 import '../widgets/top_notification.dart';
 import 'species_detail_screen.dart';
 
+/// Fitur Katalog Burung: jelajahi dan cari spesies Indonesia, lalu simpan yang disukai.
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
 
@@ -45,6 +46,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     super.dispose();
   }
 
+  /// Memuat ulang halaman pertama katalog saat fitur dibuka atau kata pencarian berubah.
   Future<void> _fetchInitialBirds({String query = ''}) async {
     setState(() {
       _currentQuery = query.trim();
@@ -72,6 +74,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     });
   }
 
+  /// Menambah hasil katalog saat pengguna menggulir sampai mendekati bagian bawah.
   Future<void> _loadMoreBirds() async {
     if (_isLoading || _isLoadingMore || !_hasMore) return;
 
@@ -110,6 +113,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     });
   }
 
+  /// Menunggu jeda ketikan sebelum mencari di iNaturalist agar permintaan tidak berulang.
   void _onSearchChanged(String value) {
     setState(() {});
     _debounce?.cancel();
@@ -125,6 +129,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     _fetchInitialBirds(query: '');
   }
 
+  /// Fitur Favorit: menambah atau menghapus spesies dari daftar dan memberi konfirmasi.
   Future<void> _toggleFavorite(BirdSpecies bird) async {
     final added = await FavoriteService.instance.toggleFavorite(bird);
     if (!mounted) return;

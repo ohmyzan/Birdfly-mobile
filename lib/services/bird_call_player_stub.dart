@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 
+/// Stub untuk conditional import di platform non-web; pemutaran sebenarnya memakai pemutar native.
 class BirdCallWebPlayer {
   Stream<PlayerState> get onPlayerStateChanged => const Stream.empty();
   Stream<Duration> get onDurationChanged => const Stream.empty();

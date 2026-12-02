@@ -1,3 +1,4 @@
+/// Data satu entri fitur Jurnal Observasi, termasuk foto, waktu, lokasi, dan catatan.
 class ObservationJournal {
   final int? id;
   final String speciesName;
@@ -29,6 +30,7 @@ class ObservationJournal {
     this.distribution,
   });
 
+  /// Mengubah entri jurnal menjadi kolom-kolom yang dapat disimpan database lokal.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -47,6 +49,7 @@ class ObservationJournal {
     };
   }
 
+  /// Memulihkan entri Jurnal Observasi dari satu baris hasil query database.
   factory ObservationJournal.fromMap(Map<String, dynamic> map) {
     return ObservationJournal(
       id: map['id'],

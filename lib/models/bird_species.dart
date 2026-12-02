@@ -1,3 +1,4 @@
+/// Data spesies burung yang dipakai fitur Katalog, Detail Spesies, dan Favorit.
 class BirdSpecies {
   final int? id;
   final String commonName;
@@ -17,6 +18,7 @@ class BirdSpecies {
     this.wikipediaSummary,
   });
 
+  /// Mengubah respons taksonomi iNaturalist menjadi data untuk fitur-fitur tersebut.
   factory BirdSpecies.fromJson(Map<String, dynamic> json) {
     final defaultPhoto = json['default_photo'];
     String? photoUrl;

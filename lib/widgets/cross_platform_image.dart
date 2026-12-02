@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
+/// Widget foto bersama untuk gambar katalog, hasil identifikasi, dan jurnal.
+/// Memilih sumber jaringan/berkas sesuai platform dan menampilkan pengganti jika gagal.
 class CrossPlatformImage extends StatelessWidget {
   final String path;
   final BoxFit fit;

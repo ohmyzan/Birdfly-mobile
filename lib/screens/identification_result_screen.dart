@@ -13,6 +13,7 @@ import '../services/inaturalist_service.dart';
 import '../widgets/top_notification.dart';
 import 'main_navigation_screen.dart';
 
+/// Fitur Hasil Identifikasi: menampilkan hasil AI, data spesies, audio, dan tombol simpan jurnal.
 class IdentificationResultScreen extends StatefulWidget {
   final FullIdentificationData identificationData;
   final Uint8List imageBytes;
@@ -120,6 +121,7 @@ class _IdentificationResultScreenState
     });
   }
 
+  /// Melengkapi hasil dengan ID takson dan rekaman suara dari iNaturalist.
   Future<void> _loadTaxonAndAudio() async {
     final gemini = widget.identificationData.geminiResult;
     if (!gemini.isBird || !gemini.isImageValid) return;
@@ -179,6 +181,7 @@ class _IdentificationResultScreenState
     return '$minutes:$seconds';
   }
 
+  /// Tombol Simpan ke Jurnal: menyimpan foto, waktu, spesies, dan detail hasil identifikasi.
   Future<void> _saveToJournal() async {
     if (_isSaving) return;
     setState(() => _isSaving = true);

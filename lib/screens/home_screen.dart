@@ -11,6 +11,7 @@ import 'journal_detail_screen.dart';
 import 'main_navigation_screen.dart';
 import 'species_detail_screen.dart';
 
+/// Fitur Beranda: akses ke identifikasi, ringkasan jurnal terbaru, dan jelajah spesies.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -34,10 +35,12 @@ class HomeScreenState extends State<HomeScreen> {
   }
 
   /// Fungsi publik agar dapat dipanggil otomatis dari MainNavigationScreen
+  /// Menyegarkan dua bagian Beranda: rekomendasi spesies dan hasil identifikasi tersimpan.
   Future<void> loadHomeData() async {
     await Future.wait([_loadExploreBirds(), refreshRecentIdentifications()]);
   }
 
+  /// Mengisi bagian Jelajah di Beranda dengan spesies dari katalog iNaturalist.
   Future<void> _loadExploreBirds() async {
     if (mounted) setState(() => _isLoadingExplore = true);
 
@@ -57,6 +60,7 @@ class HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  /// Mengisi bagian Hasil Identifikasi Saya dari jurnal lokal terbaru.
   Future<void> refreshRecentIdentifications() async {
     if (mounted) setState(() => _isLoadingJournals = true);
 

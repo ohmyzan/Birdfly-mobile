@@ -10,6 +10,7 @@ import '../widgets/top_notification.dart';
 import 'identification_result_screen.dart';
 import 'main_navigation_screen.dart';
 
+/// Fitur Identifikasi: mengambil foto lewat kamera atau galeri lalu meminta analisis AI.
 class IdentificationScreen extends StatefulWidget {
   const IdentificationScreen({super.key});
 
@@ -57,6 +58,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
     }
   }
 
+  /// Mengaktifkan kamera belakang ketika tab Identifikasi dibuka.
   Future<void> activateCamera() async {
     if (_selectedXFile != null) return;
     if (_cameraController != null && _cameraController!.value.isInitialized) {
@@ -150,6 +152,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
     }
   }
 
+  /// Tombol rana: mengambil foto agar pengguna dapat meninjau atau menganalisisnya.
   Future<void> capturePhoto() async {
     final controller = _cameraController;
     if (controller == null ||
@@ -183,6 +186,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
     }
   }
 
+  /// Tombol Galeri: memilih foto yang sudah ada sebagai masukan identifikasi.
   Future<void> pickFromGallery() async {
     if (_isLoading) return;
 
@@ -231,6 +235,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
     await activateCamera();
   }
 
+  /// Tombol Analisis: mengirim foto ke layanan identifikasi lalu membuka halaman hasil.
   Future<void> analyzeBird() async {
     if (_selectedXFile == null || _isLoading) return;
 

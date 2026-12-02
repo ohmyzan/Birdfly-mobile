@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/bird_species.dart';
 
+/// Hasil pencarian audio iNaturalist untuk kontrol pemutar pada halaman spesies/jurnal.
 class BirdAudioData {
   final String audioUrl;
   final String attribution;
@@ -10,11 +11,13 @@ class BirdAudioData {
   const BirdAudioData({required this.audioUrl, required this.attribution});
 }
 
+/// Layanan data eksternal untuk fitur Katalog, pencocokan spesies, dan rekaman suara.
 class INaturalistService {
   static const String _baseUrl = 'https://api.inaturalist.org/v1';
   static const int _indonesiaPlaceId = 6966;
 
   /// Mencari detail spesies berdasarkan nama ilmiah hasil prediksi Gemini
+  /// Fitur Identifikasi/Detail Spesies: mencocokkan nama ilmiah ke ID dan nama takson.
   Future<BirdSpecies?> searchByScientificName(String scientificName) async {
     try {
       final uri = Uri.parse(
@@ -39,6 +42,7 @@ class INaturalistService {
   }
 
   /// Mengambil daftar spesies burung wilayah Indonesia dengan nama lokal
+  /// Fitur Katalog dan Jelajah: mengambil satu halaman spesies burung di Indonesia.
   Future<List<BirdSpecies>> fetchBirdCatalog({
     String query = '',
     int page = 1,
@@ -76,6 +80,7 @@ class INaturalistService {
   }
 
   /// Mengambil rekaman suara burung (Bird Call) dari observasi iNaturalist
+  /// Fitur audio spesies/jurnal: mencari URL rekaman burung dari observasi iNaturalist.
   Future<BirdAudioData?> fetchBirdCallAudio(int taxonId) async {
     try {
       final uri = Uri.parse(

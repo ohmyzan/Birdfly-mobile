@@ -10,6 +10,7 @@ import '../services/gemini_service.dart';
 import '../services/inaturalist_service.dart';
 import '../widgets/top_notification.dart';
 
+/// Fitur Detail Spesies: melihat taksonomi, konservasi, habitat, persebaran, dan suara burung.
 class SpeciesDetailScreen extends StatefulWidget {
   final BirdSpecies species;
 
@@ -111,11 +112,13 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
     });
   }
 
+  /// Memuat rekaman suara dari iNaturalist dan spesifikasi tambahan dari Gemini secara paralel.
   Future<void> _loadDynamicDetails() async {
     // Jalankan pengambilan taxonId + audio dan spesifikasi teks secara paralel
     await Future.wait([_fetchTaxonAndAudio(), _fetchEnrichedSpecs()]);
   }
 
+  /// Mencari ID takson bila perlu, lalu mengambil audio untuk kontrol pemutar di halaman.
   Future<void> _fetchTaxonAndAudio() async {
     int? taxonId = _resolvedTaxonId;
 
@@ -142,6 +145,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
     });
   }
 
+  /// Meminta Gemini melengkapi deskripsi, ukuran, habitat, makanan, dan status konservasi.
   Future<void> _fetchEnrichedSpecs() async {
     final enriched = await _geminiService.enrichSpeciesDetails(
       commonName: widget.species.commonName,

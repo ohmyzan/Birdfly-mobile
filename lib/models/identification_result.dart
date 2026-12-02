@@ -1,3 +1,4 @@
+/// Data hasil fitur Identifikasi: validitas foto, kecocokan burung, dan informasi spesies.
 class IdentificationResult {
   final bool isBird;
   final bool isImageValid;
@@ -25,6 +26,7 @@ class IdentificationResult {
     this.rejectionReason,
   });
 
+  /// Mengubah JSON dari Gemini menjadi hasil yang ditampilkan fitur Identifikasi.
   factory IdentificationResult.fromJson(Map<String, dynamic> json) {
     return IdentificationResult(
       isBird: json['is_bird'] ?? false,

@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/identification_result.dart';
 
+/// Data pengayaan AI untuk fitur Detail Spesies, seperti ciri, habitat, dan konservasi.
 class SpeciesEnrichmentData {
   final String conservationCode;
   final String conservationLabel;
@@ -50,6 +51,7 @@ class SpeciesEnrichmentData {
   }
 }
 
+/// Layanan AI untuk fitur Identifikasi foto dan pengayaan informasi pada Detail Spesies.
 class GeminiService {
   // Urutan prioritas: gemini-3.5-flash-lite di posisi pertama agar lebih cepat & stabil saat demo
   final List<String> _candidateModels = [
@@ -69,6 +71,7 @@ class GeminiService {
     return keys;
   }
 
+  /// Membersihkan respons AI agar teks JSON dapat diparsing oleh fitur identifikasi.
   String _cleanJsonString(String raw) {
     return raw
         .replaceAll(RegExp(r'^```json\s*', multiLine: true), '')
@@ -77,6 +80,7 @@ class GeminiService {
   }
 
   /// Mengambil spesifikasi lengkap & ciri khas spesies berbasis nama (tanpa gambar, cepat)
+  /// Fitur Detail Spesies: meminta Gemini mengisi spesifikasi spesies berdasarkan namanya.
   Future<SpeciesEnrichmentData?> enrichSpeciesDetails({
     required String commonName,
     required String scientificName,
@@ -139,6 +143,7 @@ Kembalikan JSON murni tanpa markdown dengan struktur persis berikut:
     return null;
   }
 
+  /// Fitur Identifikasi: menganalisis foto dan menghasilkan data burung/validasi dalam JSON.
   Future<IdentificationResult> analyzeImage(Uint8List imageBytes) async {
     final apiKeys = _getAvailableApiKeys();
 
