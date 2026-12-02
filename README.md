@@ -56,6 +56,7 @@ Dokumen berikut menjelaskan bagian-bagian utama proyek BirdFly:
 
 | Dokumen | Isi |
 | :--- | :--- |
+| [Alur Kerja Fitur](docs/WORKFLOW.md) | Panduan langkah demi langkah untuk menggunakan identifikasi, katalog, jurnal, dan profil. |
 | [Integrasi API](docs/API_INTEGRATION.md) | Konfigurasi dan alur integrasi Gemini serta iNaturalist, termasuk penggunaan kunci API dan penanganan respons. |
 | [Arsitektur Aplikasi](docs/ARCHITECTURE.md) | Struktur komponen Flutter dan alur data identifikasi, katalog, jurnal, favorit, serta pemutaran audio. |
 | [Kontributor](docs/CONTRIBUTORS.md) | Daftar kontributor proyek dan perannya. |
