@@ -114,4 +114,5 @@ flowchart LR
 
 - [Alur penggunaan fitur](WORKFLOW.md)
 - [Integrasi API](API_INTEGRATION.md)
+- [Penyimpanan data](DATA_STORAGE.md)
 - [Setup development dan pengujian](DEVELOPMENT.md)
