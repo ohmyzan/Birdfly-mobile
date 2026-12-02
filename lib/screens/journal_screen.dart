@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../database/app_database.dart';
 import '../models/observation_journal.dart';
 import '../widgets/cross_platform_image.dart';
@@ -110,7 +111,10 @@ class JournalScreenState extends State<JournalScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.grey500),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -129,8 +133,8 @@ class JournalScreenState extends State<JournalScreen> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1B5E20),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -159,7 +163,10 @@ class JournalScreenState extends State<JournalScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.grey500),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -171,8 +178,8 @@ class JournalScreenState extends State<JournalScreen> {
               TopNotification.show(context, 'Observasi berhasil dihapus.');
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD32F2F),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.danger,
+              foregroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -230,37 +237,37 @@ class JournalScreenState extends State<JournalScreen> {
     if (code == 'CR' || code == 'EN' || code == 'VU' || code == 'NT') {
       return _StatusPillStyle(
         label: displayText,
-        bgColor: const Color(0xFFFFECB3),
-        textColor: const Color(0xFF92400E),
+        bgColor: AppColors.amberBackground,
+        textColor: AppColors.nearThreatenedForeground,
         showShield: true,
       );
     }
 
     return _StatusPillStyle(
       label: displayText,
-      bgColor: const Color(0xFFD6EEFF),
-      textColor: const Color(0xFF0369A1),
+      bgColor: AppColors.blueBackground,
+      textColor: AppColors.blueForeground,
       showShield: false,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF1B5E20);
-    const softCardBg = Color(0xFFF3F5F2);
+    const primaryGreen = AppColors.primary;
+    const softCardBg = AppColors.softSurface;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
           'Observasi',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
-            color: Colors.black87,
+            color: AppColors.textPrimary,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -278,7 +285,7 @@ class JournalScreenState extends State<JournalScreen> {
                 children: [
                   const Icon(
                     Icons.notifications_none_rounded,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                     size: 26,
                   ),
                   Positioned(
@@ -288,7 +295,7 @@ class JournalScreenState extends State<JournalScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFD32F2F),
+                        color: AppColors.danger,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -351,7 +358,7 @@ class JournalScreenState extends State<JournalScreen> {
         decoration: BoxDecoration(
           color: softCardBg,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(color: AppColors.grey200),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -386,14 +393,14 @@ class JournalScreenState extends State<JournalScreen> {
                         children: [
                           Icon(
                             Icons.auto_awesome,
-                            color: Colors.white,
+                            color: AppColors.surface,
                             size: 14,
                           ),
                           SizedBox(width: 5),
                           Text(
                             'Teridentifikasi AI',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.surface,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
@@ -412,13 +419,13 @@ class JournalScreenState extends State<JournalScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
+                          color: AppColors.surface.withValues(alpha: 0.92),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.edit_note_rounded,
                           size: 21,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -436,7 +443,7 @@ class JournalScreenState extends State<JournalScreen> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            Colors.black.withValues(alpha: 0.8),
+                            AppColors.black.withValues(alpha: 0.8),
                           ],
                         ),
                       ),
@@ -444,7 +451,7 @@ class JournalScreenState extends State<JournalScreen> {
                         children: [
                           const Icon(
                             Icons.access_time_rounded,
-                            color: Colors.white,
+                            color: AppColors.surface,
                             size: 14,
                           ),
                           const SizedBox(width: 5),
@@ -452,7 +459,7 @@ class JournalScreenState extends State<JournalScreen> {
                             child: Text(
                               formattedDate,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -467,13 +474,13 @@ class JournalScreenState extends State<JournalScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
+                              color: AppColors.surface.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               'IUCN: $statusCode',
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -504,7 +511,7 @@ class JournalScreenState extends State<JournalScreen> {
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.black87,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -513,7 +520,7 @@ class JournalScreenState extends State<JournalScreen> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontStyle: FontStyle.italic,
-                                color: Colors.grey[600],
+                                color: AppColors.grey600,
                               ),
                             ),
                           ],
@@ -526,7 +533,7 @@ class JournalScreenState extends State<JournalScreen> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -534,7 +541,7 @@ class JournalScreenState extends State<JournalScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Colors.grey[700],
+                            color: AppColors.grey700,
                           ),
                         ),
                       ),
@@ -548,7 +555,7 @@ class JournalScreenState extends State<JournalScreen> {
                         Icon(
                           Icons.location_on_outlined,
                           size: 15,
-                          color: Colors.grey[600],
+                          color: AppColors.grey600,
                         ),
                         const SizedBox(width: 5),
                         Expanded(
@@ -556,7 +563,7 @@ class JournalScreenState extends State<JournalScreen> {
                             journal.location!.trim(),
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Colors.grey[700],
+                              color: AppColors.grey700,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -573,7 +580,7 @@ class JournalScreenState extends State<JournalScreen> {
                       style: const TextStyle(
                         fontSize: 13,
                         fontStyle: FontStyle.italic,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                         height: 1.35,
                       ),
                       maxLines: 2,
@@ -611,7 +618,7 @@ class JournalScreenState extends State<JournalScreen> {
         decoration: BoxDecoration(
           color: softCardBg,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(color: AppColors.grey200),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -637,13 +644,13 @@ class JournalScreenState extends State<JournalScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.72),
+                              color: AppColors.black.withValues(alpha: 0.72),
                               borderRadius: BorderRadius.circular(5),
                             ),
                             child: Text(
                               shortCode,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -665,7 +672,7 @@ class JournalScreenState extends State<JournalScreen> {
                         style: const TextStyle(
                           fontSize: 16.5,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -676,7 +683,7 @@ class JournalScreenState extends State<JournalScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           fontStyle: FontStyle.italic,
-                          color: Colors.grey[600],
+                          color: AppColors.grey600,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -687,7 +694,7 @@ class JournalScreenState extends State<JournalScreen> {
                           Icon(
                             Icons.calendar_today_outlined,
                             size: 13,
-                            color: Colors.grey[600],
+                            color: AppColors.grey600,
                           ),
                           const SizedBox(width: 5),
                           Expanded(
@@ -695,7 +702,7 @@ class JournalScreenState extends State<JournalScreen> {
                               formattedDate,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey[700],
+                                color: AppColors.grey700,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -747,7 +754,7 @@ class JournalScreenState extends State<JournalScreen> {
                   padding: EdgeInsets.zero,
                   icon: Icon(
                     Icons.more_vert_rounded,
-                    color: Colors.grey[700],
+                    color: AppColors.grey700,
                     size: 20,
                   ),
                   shape: RoundedRectangleBorder(
@@ -790,12 +797,12 @@ class JournalScreenState extends State<JournalScreen> {
                           Icon(
                             Icons.delete_outline_rounded,
                             size: 18,
-                            color: Color(0xFFD32F2F),
+                            color: AppColors.danger,
                           ),
                           SizedBox(width: 8),
                           Text(
                             'Hapus',
-                            style: TextStyle(color: Color(0xFFD32F2F)),
+                            style: TextStyle(color: AppColors.danger),
                           ),
                         ],
                       ),
@@ -813,13 +820,16 @@ class JournalScreenState extends State<JournalScreen> {
                   Icon(
                     Icons.location_on_outlined,
                     size: 15,
-                    color: Colors.grey[600],
+                    color: AppColors.grey600,
                   ),
                   const SizedBox(width: 5),
                   Expanded(
                     child: Text(
                       journal.location!.trim(),
-                      style: TextStyle(fontSize: 12.5, color: Colors.grey[700]),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.grey700,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -834,7 +844,7 @@ class JournalScreenState extends State<JournalScreen> {
                 style: const TextStyle(
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
-                  color: Colors.black87,
+                  color: AppColors.textPrimary,
                   height: 1.35,
                 ),
                 maxLines: 2,
@@ -857,8 +867,8 @@ class JournalScreenState extends State<JournalScreen> {
       fit: BoxFit.cover,
       alignment: alignment,
       errorWidget: Container(
-        color: Colors.grey[200],
-        child: Icon(Icons.pets, color: Colors.grey, size: iconSize),
+        color: AppColors.grey200,
+        child: Icon(Icons.pets, color: AppColors.grey500, size: iconSize),
       ),
     );
   }
@@ -874,7 +884,7 @@ class JournalScreenState extends State<JournalScreen> {
               width: 80,
               height: 80,
               decoration: const BoxDecoration(
-                color: Color(0xFFF3F5F2),
+                color: AppColors.softSurface,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -889,7 +899,7 @@ class JournalScreenState extends State<JournalScreen> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.black87,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -898,7 +908,7 @@ class JournalScreenState extends State<JournalScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,
-                color: Colors.grey[600],
+                color: AppColors.grey600,
                 height: 1.4,
               ),
             ),
@@ -912,7 +922,7 @@ class JournalScreenState extends State<JournalScreen> {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryGreen,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.surface,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,

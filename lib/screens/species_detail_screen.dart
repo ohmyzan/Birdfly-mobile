@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../theme/app_colors.dart';
 import '../models/bird_species.dart';
 import '../services/gemini_service.dart';
 import '../services/inaturalist_service.dart';
@@ -177,8 +178,8 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF1B5E20);
-    const softCardBg = Color(0xFFF3F5F2);
+    const primaryGreen = AppColors.primary;
+    const softCardBg = AppColors.softSurface;
 
     final statusCode =
         _enrichmentData?.conservationCode ??
@@ -199,19 +200,19 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
     final traits = _enrichmentData?.traits ?? [];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
           'Detail Spesies',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 20,
-            color: Colors.black87,
+            color: AppColors.textPrimary,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: Colors.black87,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         actions: [
           IconButton(
@@ -236,7 +237,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                color: Colors.grey[200],
+                color: AppColors.grey200,
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -250,12 +251,16 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                             child: Icon(
                               Icons.pets,
                               size: 60,
-                              color: Colors.grey,
+                              color: AppColors.grey500,
                             ),
                           ),
                         )
                       : const Center(
-                          child: Icon(Icons.pets, size: 60, color: Colors.grey),
+                          child: Icon(
+                            Icons.pets,
+                            size: 60,
+                            color: AppColors.grey500,
+                          ),
                         ),
                   Container(
                     decoration: BoxDecoration(
@@ -265,7 +270,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                         stops: const [0.35, 1.0],
                         colors: [
                           Colors.transparent,
-                          Colors.black.withValues(alpha: 0.82),
+                          AppColors.black.withValues(alpha: 0.82),
                         ],
                       ),
                     ),
@@ -281,7 +286,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.92),
+                        color: AppColors.surface.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Row(
@@ -324,7 +329,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
+                          color: AppColors.surface.withValues(alpha: 0.92),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -332,7 +337,9 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
                           size: 20,
-                          color: _isBookmarked ? primaryGreen : Colors.black87,
+                          color: _isBookmarked
+                              ? primaryGreen
+                              : AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -354,13 +361,13 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0288D1),
+                              color: AppColors.cyanForeground,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               _englishName!.toUpperCase(),
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.5,
@@ -370,7 +377,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                         Text(
                           widget.species.commonName,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.surface,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
@@ -378,7 +385,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                         Text(
                           widget.species.scientificName,
                           style: const TextStyle(
-                            color: Colors.white70,
+                            color: AppColors.white70,
                             fontSize: 15,
                             fontStyle: FontStyle.italic,
                           ),
@@ -462,7 +469,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -473,14 +480,14 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                       padding: EdgeInsets.symmetric(vertical: 12),
                       child: LinearProgressIndicator(
                         color: primaryGreen,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                       ),
                     )
                   else ...[
                     Text(
                       descriptionText,
                       style: TextStyle(
-                        color: Colors.grey[800],
+                        color: AppColors.grey800,
                         fontSize: 13.5,
                         height: 1.5,
                       ),
@@ -498,7 +505,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.surface,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
@@ -506,7 +513,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.black87,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -548,7 +555,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -615,7 +622,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.9),
+                                color: AppColors.surface.withValues(alpha: 0.9),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Row(
@@ -632,7 +639,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
-                                      color: Colors.black87,
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -653,7 +660,9 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.9),
+                                  color: AppColors.surface.withValues(
+                                    alpha: 0.9,
+                                  ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(
@@ -700,12 +709,12 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE3F2FD),
+                  color: AppColors.lightBlueBackground,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.graphic_eq_rounded,
-                  color: Color(0xFF0277BD),
+                  color: AppColors.lightBlueForeground,
                   size: 20,
                 ),
               ),
@@ -719,7 +728,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
@@ -728,7 +737,10 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                           : (_audioData != null
                                 ? _audioData!.attribution
                                 : 'Rekaman suara belum tersedia untuk spesies ini'),
-                      style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.grey600,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -742,7 +754,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE1F5FE),
+                    color: AppColors.cyanBackground,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
@@ -750,7 +762,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0277BD),
+                      color: AppColors.lightBlueForeground,
                     ),
                   ),
                 ),
@@ -761,7 +773,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -779,7 +791,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                         _isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        color: Colors.white,
+                        color: AppColors.surface,
                         size: 24,
                       ),
                     ),
@@ -802,7 +814,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                                 decoration: BoxDecoration(
                                   color: isActive
                                       ? primaryGreen
-                                      : Colors.grey[300],
+                                      : AppColors.grey300,
                                   borderRadius: BorderRadius.circular(2),
                                 ),
                               );
@@ -817,7 +829,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                               _formatDuration(_position),
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: Colors.grey[600],
+                                color: AppColors.grey600,
                               ),
                             ),
                             Text(
@@ -826,7 +838,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                                   : _formatDuration(_duration),
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: Colors.grey[600],
+                                color: AppColors.grey600,
                               ),
                             ),
                           ],
@@ -865,7 +877,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
               const SizedBox(width: 5),
               Text(
                 'Status Konservasi',
-                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 11, color: AppColors.grey600),
               ),
             ],
           ),
@@ -881,7 +893,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                 child: Text(
                   code,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -894,7 +906,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -930,7 +942,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
               const SizedBox(width: 5),
               Text(
                 label,
-                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 11, color: AppColors.grey600),
               ),
             ],
           ),
@@ -940,7 +952,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
             style: const TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../models/bird_species.dart';
 import '../services/favorite_service.dart';
 import '../services/inaturalist_service.dart';
@@ -142,63 +143,63 @@ class _CatalogScreenState extends State<CatalogScreen> {
     if (upper.contains('CR')) {
       return const _StatusBadgeStyle(
         label: 'Kritis (CR)',
-        bgColor: Color(0xFFFDECEA),
-        textColor: Color(0xFFB71C1C),
+        bgColor: AppColors.criticalBackground,
+        textColor: AppColors.criticalForeground,
       );
     }
     if (upper.contains('EN')) {
       return const _StatusBadgeStyle(
         label: 'Genting (EN)',
-        bgColor: Color(0xFFFFF3E0),
-        textColor: Color(0xFFE65100),
+        bgColor: AppColors.endangeredBackground,
+        textColor: AppColors.endangeredForeground,
       );
     }
     if (upper.contains('VU')) {
       return const _StatusBadgeStyle(
         label: 'Rentan (VU)',
-        bgColor: Color(0xFFFFF8E1),
-        textColor: Color(0xFFB45309),
+        bgColor: AppColors.cautionBackground,
+        textColor: AppColors.vulnerableForeground,
       );
     }
     if (upper.contains('NT')) {
       return const _StatusBadgeStyle(
         label: 'Hampir Terancam',
-        bgColor: Color(0xFFFFF8E1),
-        textColor: Color(0xFF92400E),
+        bgColor: AppColors.cautionBackground,
+        textColor: AppColors.nearThreatenedForeground,
       );
     }
     if (upper.contains('LC')) {
       return const _StatusBadgeStyle(
         label: 'LC',
-        bgColor: Color(0xFFE8F5E9),
-        textColor: Color(0xFF1B5E20),
+        bgColor: AppColors.leastConcernBackground,
+        textColor: AppColors.primary,
       );
     }
     return _StatusBadgeStyle(
       label: rawStatus,
-      bgColor: const Color(0xFFF1F8E9),
-      textColor: const Color(0xFF1B5E20),
+      bgColor: AppColors.statusFallbackBackground,
+      textColor: AppColors.primary,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF1B5E20);
-    const softFieldBg = Color(0xFFF3F5F2);
+    const primaryGreen = AppColors.primary;
+    const softFieldBg = AppColors.softSurface;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
           'Katalog Burung',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
-            color: Colors.black87,
+            color: AppColors.textPrimary,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -216,7 +217,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 children: [
                   const Icon(
                     Icons.notifications_none_rounded,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                     size: 26,
                   ),
                   Positioned(
@@ -226,7 +227,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFD32F2F),
+                        color: AppColors.danger,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -252,13 +253,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Cari nama burung atau spesies...',
-                hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
-                prefixIcon: Icon(Icons.search_rounded, color: Colors.grey[600]),
+                hintStyle: TextStyle(color: AppColors.grey500, fontSize: 14),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: AppColors.grey600,
+                ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
                         icon: Icon(
                           Icons.close_rounded,
-                          color: Colors.grey[600],
+                          color: AppColors.grey600,
                           size: 20,
                         ),
                         onPressed: _clearSearch,
@@ -291,13 +295,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           Icon(
                             Icons.search_off_rounded,
                             size: 52,
-                            color: Colors.grey[400],
+                            color: AppColors.grey400,
                           ),
                           const SizedBox(height: 12),
                           Text(
                             'Spesies burung tidak ditemukan.',
                             style: TextStyle(
-                              color: Colors.grey[600],
+                              color: AppColors.grey600,
                               fontSize: 14,
                             ),
                           ),
@@ -389,7 +393,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                             'Semua spesies telah ditampilkan',
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: Colors.grey[500],
+                                              color: AppColors.grey500,
                                             ),
                                           ),
                                         )
@@ -430,7 +434,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(color: AppColors.grey200),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -445,19 +449,19 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           bird.imageUrl!,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Container(
-                            color: Colors.grey[200],
+                            color: AppColors.grey200,
                             child: const Icon(
                               Icons.pets,
-                              color: Colors.grey,
+                              color: AppColors.grey500,
                               size: 36,
                             ),
                           ),
                         )
                       : Container(
-                          color: Colors.grey[200],
+                          color: AppColors.grey200,
                           child: const Icon(
                             Icons.pets,
-                            color: Colors.grey,
+                            color: AppColors.grey500,
                             size: 36,
                           ),
                         ),
@@ -472,7 +476,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.88),
+                          color: AppColors.surface.withValues(alpha: 0.88),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -481,8 +485,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               : Icons.favorite_border_rounded,
                           size: 18,
                           color: isFavorite
-                              ? const Color(0xFFD32F2F)
-                              : Colors.black87,
+                              ? AppColors.danger
+                              : AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -526,7 +530,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
-                      color: Colors.black87,
+                      color: AppColors.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -537,7 +541,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontStyle: FontStyle.italic,
-                      color: Colors.grey[600],
+                      color: AppColors.grey600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

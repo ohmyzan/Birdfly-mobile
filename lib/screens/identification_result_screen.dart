@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../theme/app_colors.dart';
 import '../database/app_database.dart';
 import '../models/observation_journal.dart';
 import '../services/identification_service.dart';
@@ -231,22 +232,22 @@ class _IdentificationResultScreenState
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF1B5E20);
-    const softCardBg = Color(0xFFF3F5F2);
+    const primaryGreen = AppColors.primary;
+    const softCardBg = AppColors.softSurface;
 
     final gemini = widget.identificationData.geminiResult;
     final species = widget.identificationData.speciesDetails;
 
     if (!gemini.isBird || !gemini.isImageValid) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         appBar: AppBar(
           title: const Text(
             'Hasil Identifikasi',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black87,
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
         ),
         body: Padding(
@@ -257,7 +258,7 @@ class _IdentificationResultScreenState
               const Icon(
                 Icons.warning_amber_rounded,
                 size: 80,
-                color: Colors.orange,
+                color: AppColors.orange,
               ),
               const SizedBox(height: 16),
               const Text(
@@ -270,7 +271,7 @@ class _IdentificationResultScreenState
                 gemini.rejectionReason ??
                     'Gambar tidak terdeteksi sebagai burung atau kualitas foto kurang jelas.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.grey),
+                style: const TextStyle(color: AppColors.grey500),
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
@@ -279,7 +280,7 @@ class _IdentificationResultScreenState
                 label: const Text('Pindai Ulang'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryGreen,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.surface,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 12,
@@ -315,19 +316,19 @@ class _IdentificationResultScreenState
         'Tersebar di berbagai wilayah kepulauan Indonesia.';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
           'Identifikasi Burung',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 20,
-            color: Colors.black87,
+            color: AppColors.textPrimary,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: Colors.black87,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         actions: [
           IconButton(
@@ -354,7 +355,7 @@ class _IdentificationResultScreenState
                   width: double.infinity,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
-                    color: Colors.grey[200],
+                    color: AppColors.grey200,
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Stack(
@@ -369,7 +370,7 @@ class _IdentificationResultScreenState
                             stops: const [0.35, 1.0],
                             colors: [
                               Colors.transparent,
-                              Colors.black.withValues(alpha: 0.82),
+                              AppColors.black.withValues(alpha: 0.82),
                             ],
                           ),
                         ),
@@ -384,7 +385,7 @@ class _IdentificationResultScreenState
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.92),
+                            color: AppColors.surface.withValues(alpha: 0.92),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Row(
@@ -418,13 +419,13 @@ class _IdentificationResultScreenState
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: AppColors.surface.withValues(alpha: 0.92),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.bookmark_border_rounded,
                               size: 20,
-                              color: Colors.black87,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -446,13 +447,13 @@ class _IdentificationResultScreenState
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0288D1),
+                                  color: AppColors.cyanForeground,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   _englishName!.toUpperCase(),
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    color: AppColors.surface,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.5,
@@ -462,7 +463,7 @@ class _IdentificationResultScreenState
                             Text(
                               displayCommonName,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -470,7 +471,7 @@ class _IdentificationResultScreenState
                             Text(
                               displayScientificName,
                               style: const TextStyle(
-                                color: Colors.white70,
+                                color: AppColors.white70,
                                 fontSize: 15,
                                 fontStyle: FontStyle.italic,
                               ),
@@ -554,7 +555,7 @@ class _IdentificationResultScreenState
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -564,7 +565,7 @@ class _IdentificationResultScreenState
                         gemini.description ??
                             'Belum ada deskripsi lengkap untuk spesies ini.',
                         style: TextStyle(
-                          color: Colors.grey[800],
+                          color: AppColors.grey800,
                           fontSize: 13.5,
                           height: 1.5,
                         ),
@@ -599,7 +600,7 @@ class _IdentificationResultScreenState
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -654,7 +655,9 @@ class _IdentificationResultScreenState
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.9),
+                                    color: AppColors.surface.withValues(
+                                      alpha: 0.9,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: const Row(
@@ -671,7 +674,7 @@ class _IdentificationResultScreenState
                                         style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.black87,
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
                                     ],
@@ -691,7 +694,7 @@ class _IdentificationResultScreenState
                                   child: Container(
                                     padding: const EdgeInsets.all(6),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(
+                                      color: AppColors.surface.withValues(
                                         alpha: 0.9,
                                       ),
                                       borderRadius: BorderRadius.circular(8),
@@ -713,7 +716,7 @@ class _IdentificationResultScreenState
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -730,7 +733,7 @@ class _IdentificationResultScreenState
                                 displayDistribution,
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  color: Colors.grey[800],
+                                  color: AppColors.grey800,
                                   height: 1.4,
                                 ),
                               ),
@@ -753,10 +756,10 @@ class _IdentificationResultScreenState
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: AppColors.black.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, -2),
                   ),
@@ -778,9 +781,9 @@ class _IdentificationResultScreenState
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.black87,
+                        foregroundColor: AppColors.textPrimary,
                         backgroundColor: softCardBg,
-                        side: BorderSide(color: Colors.grey[300]!),
+                        side: BorderSide(color: AppColors.grey300),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),
@@ -800,7 +803,7 @@ class _IdentificationResultScreenState
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 strokeWidth: 2,
                               ),
                             )
@@ -810,7 +813,7 @@ class _IdentificationResultScreenState
                             ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryGreen,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.surface,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -851,12 +854,12 @@ class _IdentificationResultScreenState
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE3F2FD),
+                  color: AppColors.lightBlueBackground,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.graphic_eq_rounded,
-                  color: Color(0xFF0277BD),
+                  color: AppColors.lightBlueForeground,
                   size: 20,
                 ),
               ),
@@ -870,7 +873,7 @@ class _IdentificationResultScreenState
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
@@ -879,7 +882,10 @@ class _IdentificationResultScreenState
                           : (_audioData != null
                                 ? _audioData!.attribution
                                 : 'Rekaman suara belum tersedia untuk spesies ini'),
-                      style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.grey600,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -893,7 +899,7 @@ class _IdentificationResultScreenState
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE1F5FE),
+                    color: AppColors.cyanBackground,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
@@ -901,7 +907,7 @@ class _IdentificationResultScreenState
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0277BD),
+                      color: AppColors.lightBlueForeground,
                     ),
                   ),
                 ),
@@ -912,7 +918,7 @@ class _IdentificationResultScreenState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -930,7 +936,7 @@ class _IdentificationResultScreenState
                         _isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        color: Colors.white,
+                        color: AppColors.surface,
                         size: 24,
                       ),
                     ),
@@ -953,7 +959,7 @@ class _IdentificationResultScreenState
                                 decoration: BoxDecoration(
                                   color: isActive
                                       ? primaryGreen
-                                      : Colors.grey[300],
+                                      : AppColors.grey300,
                                   borderRadius: BorderRadius.circular(2),
                                 ),
                               );
@@ -968,7 +974,7 @@ class _IdentificationResultScreenState
                               _formatDuration(_position),
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: Colors.grey[600],
+                                color: AppColors.grey600,
                               ),
                             ),
                             Text(
@@ -977,7 +983,7 @@ class _IdentificationResultScreenState
                                   : _formatDuration(_duration),
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: Colors.grey[600],
+                                color: AppColors.grey600,
                               ),
                             ),
                           ],
@@ -1016,7 +1022,7 @@ class _IdentificationResultScreenState
               const SizedBox(width: 5),
               Text(
                 'Status Konservasi',
-                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 11, color: AppColors.grey600),
               ),
             ],
           ),
@@ -1032,7 +1038,7 @@ class _IdentificationResultScreenState
                 child: Text(
                   code,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1045,7 +1051,7 @@ class _IdentificationResultScreenState
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1081,7 +1087,7 @@ class _IdentificationResultScreenState
               const SizedBox(width: 5),
               Text(
                 label,
-                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 11, color: AppColors.grey600),
               ),
             ],
           ),
@@ -1091,7 +1097,7 @@ class _IdentificationResultScreenState
             style: const TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../database/app_database.dart';
 import '../models/bird_species.dart';
 import '../models/observation_journal.dart';
@@ -125,11 +126,11 @@ class HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF1B5E20);
-    const softCardBg = Color(0xFFF3F5F2);
+    const primaryGreen = AppColors.primary;
+    const softCardBg = AppColors.softSurface;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
           'BirdFly',
@@ -139,7 +140,7 @@ class HomeScreenState extends State<HomeScreen> {
             color: primaryGreen,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -157,7 +158,7 @@ class HomeScreenState extends State<HomeScreen> {
                 children: [
                   const Icon(
                     Icons.notifications_none_rounded,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                     size: 26,
                   ),
                   Positioned(
@@ -167,7 +168,7 @@ class HomeScreenState extends State<HomeScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFD32F2F),
+                        color: AppColors.danger,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -204,7 +205,7 @@ class HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -283,7 +284,7 @@ class HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -291,7 +292,7 @@ class HomeScreenState extends State<HomeScreen> {
                           'Spesies endemik kebanggaan Indonesia',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[600],
+                            color: AppColors.grey600,
                           ),
                         ),
                       ],
@@ -362,7 +363,7 @@ class HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: softCardBg,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(color: AppColors.grey200),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -406,7 +407,7 @@ class HomeScreenState extends State<HomeScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.88),
+                    color: AppColors.surface.withValues(alpha: 0.88),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Row(
@@ -415,7 +416,7 @@ class HomeScreenState extends State<HomeScreen> {
                       Icon(
                         Icons.bolt_rounded,
                         size: 16,
-                        color: Color(0xFF8D6E1F),
+                        color: AppColors.heroAccent,
                       ),
                       SizedBox(width: 4),
                       Text(
@@ -423,7 +424,7 @@ class HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E4A26),
+                          color: AppColors.heroDeepGreen,
                         ),
                       ),
                     ],
@@ -442,7 +443,7 @@ class HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -450,7 +451,7 @@ class HomeScreenState extends State<HomeScreen> {
                   'Ambil foto burung liar di alam atau unggah dari galeri. BirdFly AI akan mengenali spesies secara instan.',
                   style: TextStyle(
                     fontSize: 13,
-                    color: Colors.grey[700],
+                    color: AppColors.grey700,
                     height: 1.4,
                   ),
                 ),
@@ -469,7 +470,7 @@ class HomeScreenState extends State<HomeScreen> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryGreen,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.surface,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
@@ -492,11 +493,11 @@ class HomeScreenState extends State<HomeScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF4A6B4E), Color(0xFF8FA88E)],
+          colors: [AppColors.heroGradientStart, AppColors.heroGradientEnd],
         ),
       ),
       child: const Center(
-        child: Icon(Icons.flutter_dash, size: 64, color: Colors.white54),
+        child: Icon(Icons.flutter_dash, size: 64, color: AppColors.white54),
       ),
     );
   }
@@ -519,7 +520,7 @@ class HomeScreenState extends State<HomeScreen> {
         decoration: BoxDecoration(
           color: softCardBg,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(color: AppColors.grey200),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -547,7 +548,7 @@ class HomeScreenState extends State<HomeScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.68),
+                      color: AppColors.black.withValues(alpha: 0.68),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -555,7 +556,7 @@ class HomeScreenState extends State<HomeScreen> {
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
                   ),
@@ -569,7 +570,7 @@ class HomeScreenState extends State<HomeScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F5E9),
+                      color: AppColors.leastConcernBackground,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -590,7 +591,7 @@ class HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(
                 fontSize: 15.5,
                 fontWeight: FontWeight.bold,
-                color: Colors.black87,
+                color: AppColors.textPrimary,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -601,7 +602,7 @@ class HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontStyle: FontStyle.italic,
-                color: Colors.grey[600],
+                color: AppColors.grey600,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -638,7 +639,7 @@ class HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: softCardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(color: AppColors.grey200),
       ),
       child: Row(
         children: [
@@ -646,7 +647,7 @@ class HomeScreenState extends State<HomeScreen> {
             width: 48,
             height: 48,
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -665,13 +666,13 @@ class HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'Foto burung di sekitar Anda agar muncul di sini.',
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  style: TextStyle(fontSize: 12, color: AppColors.grey600),
                 ),
               ],
             ),
@@ -687,9 +688,9 @@ class HomeScreenState extends State<HomeScreen> {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(color: AppColors.grey200),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -703,13 +704,16 @@ class HomeScreenState extends State<HomeScreen> {
                         bird.imageUrl!,
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => Container(
-                          color: Colors.grey[200],
-                          child: const Icon(Icons.pets, color: Colors.grey),
+                          color: AppColors.grey200,
+                          child: const Icon(
+                            Icons.pets,
+                            color: AppColors.grey500,
+                          ),
                         ),
                       )
                     : Container(
-                        color: Colors.grey[200],
-                        child: const Icon(Icons.pets, color: Colors.grey),
+                        color: AppColors.grey200,
+                        child: const Icon(Icons.pets, color: AppColors.grey500),
                       ),
               ),
             ),
@@ -723,7 +727,7 @@ class HomeScreenState extends State<HomeScreen> {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: Colors.black87,
+                      color: AppColors.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -734,7 +738,7 @@ class HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
-                      color: Colors.grey[600],
+                      color: AppColors.grey600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -753,13 +757,13 @@ class HomeScreenState extends State<HomeScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: AppColors.grey100,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
         'Tarik layar ke bawah untuk memuat data burung Indonesia.',
         textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.grey[600], fontSize: 13),
+        style: TextStyle(color: AppColors.grey600, fontSize: 13),
       ),
     );
   }

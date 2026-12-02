@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import 'catalog_screen.dart';
 import 'home_screen.dart';
 import 'identification_screen.dart';
@@ -98,7 +99,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
         notchMargin: 8.0,
-        color: Colors.white,
+        color: AppColors.surface,
         elevation: 10,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -118,17 +119,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _onCenterCameraButtonPressed,
-        backgroundColor: const Color(0xFF1B5E20),
+        backgroundColor: AppColors.primary,
         elevation: 4,
         shape: CircleBorder(
           side: BorderSide(
-            color: isCameraTab ? Colors.white : Colors.transparent,
+            color: isCameraTab ? AppColors.surface : Colors.transparent,
             width: isCameraTab ? 3.0 : 0.0,
           ),
         ),
         child: Icon(
           isCameraTab ? Icons.camera : Icons.camera_alt,
-          color: Colors.white,
+          color: AppColors.surface,
           size: 30,
         ),
       ),
@@ -151,7 +152,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         children: [
           Icon(
             isSelected ? selectedIcon : unselectedIcon,
-            color: isSelected ? const Color(0xFF1B5E20) : Colors.grey,
+            color: isSelected ? AppColors.primary : AppColors.grey500,
             size: 22,
           ),
           const SizedBox(height: 2),
@@ -160,7 +161,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? const Color(0xFF1B5E20) : Colors.grey,
+              color: isSelected ? AppColors.primary : AppColors.grey500,
             ),
           ),
         ],

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../theme/app_colors.dart';
 import '../services/identification_service.dart';
 import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
@@ -274,11 +275,11 @@ class IdentificationScreenState extends State<IdentificationScreen>
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF1B5E20);
+    const primaryGreen = AppColors.primary;
 
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -295,7 +296,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
                 const SizedBox(height: 8),
                 Text(
                   'Mencocokkan taksonomi & status konservasi iNaturalist...',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                  style: TextStyle(color: AppColors.grey600, fontSize: 13),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -308,14 +309,14 @@ class IdentificationScreenState extends State<IdentificationScreen>
     // MODE 2: PRATINJAU FOTO (Aman untuk Android/iOS maupun Chrome Web)
     if (_selectedXFile != null) {
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.black,
         appBar: AppBar(
           title: const Text(
             'Pratinjau Foto',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.black,
+          foregroundColor: AppColors.surface,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
@@ -330,7 +331,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
                 margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: Colors.white24),
+                  border: Border.all(color: AppColors.white24),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: CrossPlatformImage(
@@ -350,8 +351,8 @@ class IdentificationScreenState extends State<IdentificationScreen>
                       icon: const Icon(Icons.refresh_rounded, size: 20),
                       label: const Text('Foto Ulang'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white54),
+                        foregroundColor: AppColors.surface,
+                        side: const BorderSide(color: AppColors.white54),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -371,7 +372,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryGreen,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.surface,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -389,7 +390,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
 
     // MODE 1: LIVE CAMERA VIEWFINDER
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -413,13 +414,16 @@ class IdentificationScreenState extends State<IdentificationScreen>
                   children: [
                     const Icon(
                       Icons.videocam_off_outlined,
-                      color: Colors.white70,
+                      color: AppColors.white70,
                       size: 54,
                     ),
                     const SizedBox(height: 12),
                     Text(
                       _cameraError!,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: const TextStyle(
+                        color: AppColors.surface,
+                        fontSize: 14,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 18),
@@ -429,7 +433,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
                       label: const Text('Pilih Foto dari Galeri'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryGreen,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.surface,
                       ),
                     ),
                   ],
@@ -437,7 +441,9 @@ class IdentificationScreenState extends State<IdentificationScreen>
               ),
             )
           else
-            const Center(child: CircularProgressIndicator(color: Colors.white)),
+            const Center(
+              child: CircularProgressIndicator(color: AppColors.surface),
+            ),
 
           if (_isCameraInitialized)
             IgnorePointer(
@@ -447,7 +453,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
                   height: 260,
                   child: CustomPaint(
                     painter: _ViewfinderCornerPainter(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: AppColors.surface.withValues(alpha: 0.85),
                     ),
                   ),
                 ),
@@ -464,7 +470,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withValues(alpha: 0.65),
+                    AppColors.black.withValues(alpha: 0.65),
                     Colors.transparent,
                   ],
                 ),
@@ -488,16 +494,16 @@ class IdentificationScreenState extends State<IdentificationScreen>
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.45),
+                              color: AppColors.black.withValues(alpha: 0.45),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white12),
+                              border: Border.all(color: AppColors.white12),
                             ),
                             child: const Text(
                               'Arahkan Kamera ke Burung',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -510,7 +516,9 @@ class IdentificationScreenState extends State<IdentificationScreen>
                         icon: _isFlashOn
                             ? Icons.flash_on_rounded
                             : Icons.flash_off_rounded,
-                        iconColor: _isFlashOn ? Colors.amber : Colors.white,
+                        iconColor: _isFlashOn
+                            ? AppColors.amber
+                            : AppColors.surface,
                         onTap: _toggleFlash,
                       ),
                     ],
@@ -533,23 +541,23 @@ class IdentificationScreenState extends State<IdentificationScreen>
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.6),
+                    color: AppColors.black.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: AppColors.white12),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.touch_app_outlined,
-                        color: Colors.white70,
+                        color: AppColors.white70,
                         size: 14,
                       ),
                       SizedBox(width: 6),
                       Text(
                         'Ketuk tombol hijau untuk memotret',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.surface,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -569,23 +577,23 @@ class IdentificationScreenState extends State<IdentificationScreen>
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.65),
+                          color: AppColors.black.withValues(alpha: 0.65),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white24),
+                          border: Border.all(color: AppColors.white24),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.photo_library_outlined,
-                              color: Colors.white,
+                              color: AppColors.surface,
                               size: 20,
                             ),
                             SizedBox(width: 8),
                             Text(
                               'Galeri',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -608,10 +616,10 @@ class IdentificationScreenState extends State<IdentificationScreen>
   Widget _buildCircleActionButton({
     required IconData icon,
     required VoidCallback onTap,
-    Color iconColor = Colors.white,
+    Color iconColor = AppColors.surface,
   }) {
     return Material(
-      color: Colors.black.withValues(alpha: 0.5),
+      color: AppColors.black.withValues(alpha: 0.5),
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

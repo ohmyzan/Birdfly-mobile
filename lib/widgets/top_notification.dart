@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 class TopNotification {
   static void show(
@@ -19,11 +20,11 @@ class TopNotification {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: isError ? Colors.red[800] : const Color(0xFF1B5E20),
+              color: isError ? AppColors.errorNotification : AppColors.primary,
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
+                  color: AppColors.black.withValues(alpha: 0.2),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -33,7 +34,7 @@ class TopNotification {
               children: [
                 Icon(
                   isError ? Icons.error_outline : Icons.check_circle,
-                  color: Colors.white,
+                  color: AppColors.surface,
                   size: 22,
                 ),
                 const SizedBox(width: 12),
@@ -41,7 +42,7 @@ class TopNotification {
                   child: Text(
                     message,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),

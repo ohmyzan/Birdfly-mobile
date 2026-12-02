@@ -2,6 +2,8 @@ import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
+
 class CrossPlatformImage extends StatelessWidget {
   final String path;
   final BoxFit fit;
@@ -25,8 +27,8 @@ class CrossPlatformImage extends StatelessWidget {
         Container(
           width: width,
           height: height,
-          color: Colors.grey[200],
-          child: const Icon(Icons.pets, color: Colors.grey),
+          color: AppColors.grey200,
+          child: const Icon(Icons.pets, color: AppColors.grey500),
         );
   }
 

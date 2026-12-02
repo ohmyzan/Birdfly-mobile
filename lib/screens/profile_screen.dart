@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../database/app_database.dart';
 import '../services/favorite_service.dart';
 import '../widgets/top_notification.dart';
@@ -82,7 +83,10 @@ class ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.grey500),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -105,8 +109,8 @@ class ProfileScreenState extends State<ProfileScreen> {
               TopNotification.show(context, 'Profil berhasil diperbarui!');
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1B5E20),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -121,7 +125,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   void _showFavoritesBottomSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -140,7 +144,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey[300],
+                        color: AppColors.grey300,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -161,7 +165,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primary,
                         ),
                       ),
                     ],
@@ -175,7 +179,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                           'Belum ada spesies favorit. Ketuk ikon hati pada Katalog Burung untuk menyimpannya.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: AppColors.grey600,
                             fontSize: 13.5,
                           ),
                         ),
@@ -192,7 +196,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                           return Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3F5F2),
+                              color: AppColors.softSurface,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Row(
@@ -208,18 +212,18 @@ class ProfileScreenState extends State<ProfileScreen> {
                                             fit: BoxFit.cover,
                                             errorBuilder: (_, _, _) =>
                                                 Container(
-                                                  color: Colors.grey[200],
+                                                  color: AppColors.grey200,
                                                   child: const Icon(
                                                     Icons.pets,
-                                                    color: Colors.grey,
+                                                    color: AppColors.grey500,
                                                   ),
                                                 ),
                                           )
                                         : Container(
-                                            color: Colors.grey[200],
+                                            color: AppColors.grey200,
                                             child: const Icon(
                                               Icons.pets,
-                                              color: Colors.grey,
+                                              color: AppColors.grey500,
                                             ),
                                           ),
                                   ),
@@ -244,7 +248,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontStyle: FontStyle.italic,
-                                          color: Colors.grey[600],
+                                          color: AppColors.grey600,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -255,7 +259,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                 IconButton(
                                   icon: const Icon(
                                     Icons.favorite_rounded,
-                                    color: Color(0xFFD32F2F),
+                                    color: AppColors.danger,
                                     size: 20,
                                   ),
                                   onPressed: () {
@@ -282,7 +286,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   void _showAboutAppSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -297,7 +301,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: AppColors.grey300,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -312,7 +316,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               'BirdFly adalah aplikasi identifikasi spesies burung berbasis kecerdasan buatan (Gemini AI) yang terintegrasi dengan katalog taksonomi iNaturalist serta jurnal pengamatan lapangan offline.',
               style: TextStyle(
                 fontSize: 13.5,
-                color: Colors.grey[700],
+                color: AppColors.grey700,
                 height: 1.45,
               ),
             ),
@@ -332,13 +336,13 @@ class ProfileScreenState extends State<ProfileScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(fontSize: 13, color: Colors.grey[600])),
+        Text(label, style: TextStyle(fontSize: 13, color: AppColors.grey600)),
         Text(
           value,
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primary,
           ),
         ),
       ],
@@ -347,21 +351,21 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF1B5E20);
-    const softCardBg = Color(0xFFF3F5F2);
+    const primaryGreen = AppColors.primary;
+    const softCardBg = AppColors.softSurface;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
           'Profil',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
-            color: Colors.black87,
+            color: AppColors.textPrimary,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
@@ -394,7 +398,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                       child: Icon(
                         Icons.person_rounded,
                         size: 52,
-                        color: Colors.white,
+                        color: AppColors.surface,
                       ),
                     ),
                   ),
@@ -404,14 +408,14 @@ class ProfileScreenState extends State<ProfileScreen> {
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: AppColors.textPrimary,
                     ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     _profile['role'] ?? 'Pengamat Burung Pemula',
-                    style: TextStyle(fontSize: 13.5, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 13.5, color: AppColors.grey600),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 14),
@@ -452,7 +456,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -484,9 +488,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                   // 3. MENU VERTIKAL FUNGSIONAL (SEMUA DAPAT DIAKSES)
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.grey[200]!),
+                      border: Border.all(color: AppColors.grey200),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Column(
@@ -497,7 +501,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                           subtitle: '$favoritesCount spesies burung tersimpan',
                           onTap: _showFavoritesBottomSheet,
                         ),
-                        Divider(height: 1, color: Colors.grey[200]),
+                        Divider(height: 1, color: AppColors.grey200),
                         _buildMenuItem(
                           icon: Icons.menu_book_outlined,
                           title: 'Riwayat Observasi',
@@ -505,7 +509,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                               '$_totalJournals catatan identifikasi lapangan',
                           onTap: () => MainNavigationScreen.switchToTab(3),
                         ),
-                        Divider(height: 1, color: Colors.grey[200]),
+                        Divider(height: 1, color: AppColors.grey200),
                         _buildMenuItem(
                           icon: Icons.info_outline_rounded,
                           title: 'Tentang BirdFly',
@@ -530,7 +534,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     required String label,
     required VoidCallback onTap,
   }) {
-    const primaryGreen = Color(0xFF1B5E20);
+    const primaryGreen = AppColors.primary;
 
     return InkWell(
       onTap: onTap,
@@ -538,7 +542,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
         decoration: BoxDecoration(
-          color: const Color(0xFFF3F5F2),
+          color: AppColors.softSurface,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -551,13 +555,13 @@ class ProfileScreenState extends State<ProfileScreen> {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.black87,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               label,
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 12, color: AppColors.grey600),
               textAlign: TextAlign.center,
             ),
           ],
@@ -582,10 +586,10 @@ class ProfileScreenState extends State<ProfileScreen> {
               width: 40,
               height: 40,
               decoration: const BoxDecoration(
-                color: Color(0xFFF3F5F2),
+                color: AppColors.softSurface,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: const Color(0xFF1B5E20), size: 20),
+              child: Icon(icon, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -597,20 +601,20 @@ class ProfileScreenState extends State<ProfileScreen> {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
-                      color: Colors.black87,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: 12.5, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.grey600),
                   ),
                 ],
               ),
             ),
             Icon(
               Icons.chevron_right_rounded,
-              color: Colors.grey[500],
+              color: AppColors.grey500,
               size: 22,
             ),
           ],

@@ -47,6 +47,9 @@
 
 ```text
 lib/
+├── theme/
+│   ├── app_colors.dart                # Central color palette for the app
+│   └── app_theme.dart                 # Shared Material theme configuration
 ├── database/
 │   └── app_database.dart               # Pengelolaan SQLite (tabel jurnal observasi & profil)
 ├── models/
@@ -69,9 +72,12 @@ lib/
 │   ├── identification_service.dart     # Orkestrasi proses identifikasi & pencocokan data
 │   └── favorite_service.dart           # Manajemen daftar spesies favorit
 ├── widgets/
-│   └── top_notification.dart           # Komponen notifikasi ringan di bagian atas layar
+│   ├── cross_platform_image.dart        # Image widget for mobile and web
+│   └── top_notification.dart            # Komponen notifikasi ringan di bagian atas layar
 └── main.dart                           # Entry point aplikasi
 ```
+
+Warna antarmuka dikelola di `lib/theme/app_colors.dart`, sedangkan konfigurasi Material berada di `lib/theme/app_theme.dart`. Gunakan token di sana saat menambahkan atau mengubah warna agar tampilannya konsisten di seluruh layar.
 
 ---
 

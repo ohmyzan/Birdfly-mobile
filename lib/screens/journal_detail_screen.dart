@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../theme/app_colors.dart';
 import '../database/app_database.dart';
 import '../models/observation_journal.dart';
 import '../services/inaturalist_service.dart';
@@ -228,7 +229,10 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.grey500),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -257,8 +261,8 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
               TopNotification.show(context, 'Catatan pengamatan diperbarui!');
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1B5E20),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -285,13 +289,16 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.grey500),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD32F2F),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.danger,
+              foregroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -320,8 +327,8 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF1B5E20);
-    const softCardBg = Color(0xFFF3F5F2);
+    const primaryGreen = AppColors.primary;
+    const softCardBg = AppColors.softSurface;
 
     final j = widget.journal;
     final rawStatus = j.conservationStatus ?? 'LC (Risiko Rendah)';
@@ -330,26 +337,26 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
     final formattedDate = _formatIndonesianDate(j.date);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
           'Detail Observasi',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 20,
-            color: Colors.black87,
+            color: AppColors.textPrimary,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: Colors.black87,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         actions: [
           if (j.id != null)
             IconButton(
               icon: const Icon(
                 Icons.delete_outline_rounded,
-                color: Color(0xFFD32F2F),
+                color: AppColors.danger,
                 size: 24,
               ),
               tooltip: 'Hapus Observasi',
@@ -368,7 +375,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                color: Colors.grey[200],
+                color: AppColors.grey200,
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -383,7 +390,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         stops: const [0.35, 1.0],
                         colors: [
                           Colors.transparent,
-                          Colors.black.withValues(alpha: 0.82),
+                          AppColors.black.withValues(alpha: 0.82),
                         ],
                       ),
                     ),
@@ -398,7 +405,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.68),
+                        color: AppColors.black.withValues(alpha: 0.68),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -406,14 +413,14 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         children: [
                           const Icon(
                             Icons.calendar_today_rounded,
-                            color: Colors.white,
+                            color: AppColors.surface,
                             size: 13,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             formattedDate,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppColors.surface,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w500,
                             ),
@@ -432,13 +439,13 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
+                          color: AppColors.surface.withValues(alpha: 0.92),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.edit_note_rounded,
                           size: 21,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -459,13 +466,13 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0288D1),
+                              color: AppColors.cyanForeground,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               _englishName!.toUpperCase(),
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.5,
@@ -475,7 +482,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         Text(
                           j.speciesName,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.surface,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
@@ -483,7 +490,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         Text(
                           j.scientificName,
                           style: const TextStyle(
-                            color: Colors.white70,
+                            color: AppColors.white70,
                             fontSize: 15,
                             fontStyle: FontStyle.italic,
                           ),
@@ -565,7 +572,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -605,7 +612,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -625,7 +632,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13.5,
-                                  color: Colors.black87,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -638,8 +645,8 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                               : 'Belum ada catatan lapangan. Tekan "Edit Catatan" untuk menambahkan lokasi spesifik atau perilaku burung saat ditemukan.',
                           style: TextStyle(
                             color: _userNotes.isNotEmpty
-                                ? Colors.grey[800]
-                                : Colors.grey[500],
+                                ? AppColors.grey800
+                                : AppColors.grey500,
                             fontStyle: _userNotes.isNotEmpty
                                 ? FontStyle.normal
                                 : FontStyle.italic,
@@ -685,7 +692,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -696,7 +703,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         ? j.notes!
                         : 'Tidak ada deskripsi fisik tercatat.',
                     style: TextStyle(
-                      color: Colors.grey[800],
+                      color: AppColors.grey800,
                       fontSize: 13.5,
                       height: 1.5,
                     ),
@@ -731,7 +738,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -783,7 +790,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.9),
+                                color: AppColors.surface.withValues(alpha: 0.9),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Row(
@@ -800,7 +807,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
-                                      color: Colors.black87,
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -820,7 +827,9 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.9),
+                                  color: AppColors.surface.withValues(
+                                    alpha: 0.9,
+                                  ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(
@@ -840,7 +849,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -860,7 +869,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                                 : 'Wilayah kepulauan Indonesia',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Colors.grey[800],
+                              color: AppColors.grey800,
                               height: 1.4,
                             ),
                           ),
@@ -883,9 +892,9 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
       fit: BoxFit.cover,
       alignment: Alignment.topCenter,
       errorWidget: Container(
-        color: Colors.grey[200],
+        color: AppColors.grey200,
         child: const Center(
-          child: Icon(Icons.pets, size: 50, color: Colors.grey),
+          child: Icon(Icons.pets, size: 50, color: AppColors.grey500),
         ),
       ),
     );
@@ -914,12 +923,12 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE3F2FD),
+                  color: AppColors.lightBlueBackground,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.graphic_eq_rounded,
-                  color: Color(0xFF0277BD),
+                  color: AppColors.lightBlueForeground,
                   size: 20,
                 ),
               ),
@@ -933,7 +942,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
@@ -942,7 +951,10 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                           : (_audioData != null
                                 ? _audioData!.attribution
                                 : 'Rekaman suara belum tersedia untuk spesies ini'),
-                      style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.grey600,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -956,7 +968,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE1F5FE),
+                    color: AppColors.cyanBackground,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
@@ -964,7 +976,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0277BD),
+                      color: AppColors.lightBlueForeground,
                     ),
                   ),
                 ),
@@ -975,7 +987,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -993,7 +1005,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         _isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        color: Colors.white,
+                        color: AppColors.surface,
                         size: 24,
                       ),
                     ),
@@ -1016,7 +1028,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                                 decoration: BoxDecoration(
                                   color: isActive
                                       ? primaryGreen
-                                      : Colors.grey[300],
+                                      : AppColors.grey300,
                                   borderRadius: BorderRadius.circular(2),
                                 ),
                               );
@@ -1031,7 +1043,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                               _formatDuration(_position),
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: Colors.grey[600],
+                                color: AppColors.grey600,
                               ),
                             ),
                             Text(
@@ -1040,7 +1052,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                                   : _formatDuration(_duration),
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: Colors.grey[600],
+                                color: AppColors.grey600,
                               ),
                             ),
                           ],
@@ -1079,7 +1091,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
               const SizedBox(width: 5),
               Text(
                 'Status Konservasi',
-                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 11, color: AppColors.grey600),
               ),
             ],
           ),
@@ -1095,7 +1107,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                 child: Text(
                   code,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1108,7 +1120,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1144,7 +1156,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
               const SizedBox(width: 5),
               Text(
                 label,
-                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 11, color: AppColors.grey600),
               ),
             ],
           ),
@@ -1154,7 +1166,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
             style: const TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
