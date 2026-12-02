@@ -57,6 +57,7 @@ Pilih dokumen sesuai kebutuhan:
 | Dokumen | Isi |
 | :--- | :--- |
 | [Development](docs/DEVELOPMENT.md) | Persiapan lingkungan, perintah analisis, pengujian, dan konfigurasi Git lokal. |
+| [Penyimpanan Data](docs/DATA_STORAGE.md) | Skema jurnal/profil, penyimpanan favorit, migrasi, dan perbedaan antarplatform. |
 | [Alur Kerja Fitur](docs/WORKFLOW.md) | Panduan langkah demi langkah untuk menggunakan identifikasi, katalog, jurnal, dan profil. |
 | [Integrasi API](docs/API_INTEGRATION.md) | Konfigurasi dan alur integrasi Gemini serta iNaturalist, termasuk penggunaan kunci API dan penanganan respons. |
 | [Arsitektur Aplikasi](docs/ARCHITECTURE.md) | Struktur komponen Flutter dan alur data identifikasi, katalog, jurnal, favorit, serta pemutaran audio. |
