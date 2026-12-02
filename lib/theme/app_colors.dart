@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Palet warna bersama untuk tema layar, notifikasi, dan penanda status konservasi.
 abstract final class AppColors {
   static const primary = Color(0xFF1B5E20);
   static const surface = Color(0xFFFFFFFF);

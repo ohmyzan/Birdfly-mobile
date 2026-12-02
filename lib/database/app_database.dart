@@ -5,6 +5,8 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/observation_journal.dart';
 
+/// Penyimpanan lokal untuk fitur Jurnal Observasi dan Profil pengguna.
+/// Di web, data sesi disimpan sementara di memori karena SQLite tidak digunakan.
 class AppDatabase {
   static final AppDatabase instance = AppDatabase._init();
   static Database? _database;
@@ -23,6 +25,7 @@ class AppDatabase {
 
   AppDatabase._init();
 
+  /// Membuka koneksi SQLite saat fitur jurnal atau profil perlu mengakses data.
   Future<Database> get database async {
     if (_database != null) return _database!;
 
@@ -42,6 +45,7 @@ class AppDatabase {
     );
   }
 
+  /// Menyiapkan tabel Jurnal Observasi beserta tabel Profil pengguna saat instalasi awal.
   Future<void> _createDB(Database db, int version) async {
     await db.execute('''
       CREATE TABLE observation_journal (
@@ -64,6 +68,7 @@ class AppDatabase {
     await _ensureProfile(db);
   }
 
+  /// Memperbarui skema jurnal agar catatan lama tetap kompatibel setelah versi aplikasi berubah.
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     final columnsInfo = await db.rawQuery(
       'PRAGMA table_info(observation_journal)',
@@ -94,6 +99,7 @@ class AppDatabase {
     await _ensureProfile(db);
   }
 
+  /// Menyiapkan data Profil pengguna dan membuat profil bawaan jika belum ada.
   Future<void> _ensureProfile(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS user_profile (
@@ -111,6 +117,7 @@ class AppDatabase {
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
+  /// Fitur Jurnal Observasi: menyimpan hasil identifikasi baru beserta detail pengamatannya.
   Future<int> insertJournal(ObservationJournal journal) async {
     if (_isWeb) {
       final newId = _webAutoIncrementId++;
@@ -124,6 +131,7 @@ class AppDatabase {
     return await db.insert('observation_journal', journal.toMap());
   }
 
+  /// Fitur Jurnal Observasi: memuat semua catatan dengan data terbaru di urutan pertama.
   Future<List<ObservationJournal>> getAllJournals() async {
     if (_isWeb) {
       return List<ObservationJournal>.from(_webJournals);
@@ -134,6 +142,7 @@ class AppDatabase {
     return result.map((json) => ObservationJournal.fromMap(json)).toList();
   }
 
+  /// Fitur Jurnal Observasi: menyimpan perubahan lokasi dan catatan lapangan pengguna.
   Future<int> updateJournalFieldNotes(
     int id,
     String location,
@@ -161,6 +170,7 @@ class AppDatabase {
     );
   }
 
+  /// Fitur Jurnal Observasi: menghapus satu catatan berdasarkan ID lokalnya.
   Future<int> deleteJournal(int id) async {
     if (_isWeb) {
       final initialLength = _webJournals.length;
@@ -176,6 +186,7 @@ class AppDatabase {
     );
   }
 
+  /// Fitur Profil: memuat nama, peran, dan foto pengguna dari penyimpanan lokal.
   Future<Map<String, dynamic>> getProfile() async {
     if (_isWeb) {
       return Map<String, dynamic>.from(_webProfile);
@@ -201,6 +212,7 @@ class AppDatabase {
     };
   }
 
+  /// Fitur Profil: menyimpan perubahan nama, peran, dan lokasi foto profil.
   Future<int> updateProfile(
     String name,
     String role,

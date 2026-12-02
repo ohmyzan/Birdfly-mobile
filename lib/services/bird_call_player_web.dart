@@ -4,6 +4,7 @@ import 'dart:js_interop';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:web/web.dart' as web;
 
+/// Implementasi fitur pemutar suara burung untuk web menggunakan elemen audio browser.
 class BirdCallWebPlayer {
   final StreamController<PlayerState> _stateChanges =
       StreamController<PlayerState>.broadcast();
@@ -24,6 +25,7 @@ class BirdCallWebPlayer {
   Stream<void> get onPlayerComplete => _completed.stream;
   Stream<Object> get onError => _errors.stream;
 
+  /// Memuat rekaman, memasang listener audio, lalu menunggu event mulai diputar.
   Future<void> play(String url) async {
     var audio = _audio;
     if (audio == null || audio.src != url || audio.error != null) {

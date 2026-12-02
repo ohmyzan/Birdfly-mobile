@@ -6,6 +6,7 @@ import '../services/favorite_service.dart';
 import '../widgets/top_notification.dart';
 import 'main_navigation_screen.dart';
 
+/// Fitur Profil: mengelola identitas pengamat serta melihat statistik dan spesies favorit.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -27,6 +28,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     loadProfileData();
   }
 
+  /// Memperbarui nama/peran dan jumlah jurnal yang ditampilkan pada Profil.
   Future<void> loadProfileData() async {
     await FavoriteService.instance.init();
     final profile = await AppDatabase.instance.getProfile();
@@ -38,6 +40,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  /// Aksi Edit Profil: membuka formulir nama dan peran, lalu menyimpan perubahannya.
   void _showEditProfileDialog() {
     final nameController = TextEditingController(
       text: _profile['name'] ?? 'Pengguna BirdFly',
@@ -122,6 +125,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  /// Aksi Spesies Favorit: menampilkan daftar yang diperbarui saat data favorit berubah.
   void _showFavoritesBottomSheet() {
     showModalBottomSheet(
       context: context,

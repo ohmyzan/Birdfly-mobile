@@ -4,6 +4,7 @@ import 'inaturalist_service.dart';
 import '../models/identification_result.dart';
 import '../models/bird_species.dart';
 
+/// Paket keluaran fitur Identifikasi: hasil analisis Gemini dan detail takson iNaturalist.
 class FullIdentificationData {
   final IdentificationResult geminiResult;
   final BirdSpecies? speciesDetails;
@@ -11,10 +12,12 @@ class FullIdentificationData {
   FullIdentificationData({required this.geminiResult, this.speciesDetails});
 }
 
+/// Orkestrator fitur Identifikasi yang menghubungkan analisis foto dan pencarian taksonomi.
 class IdentificationService {
   final GeminiService _geminiService = GeminiService();
   final INaturalistService _iNaturalistService = INaturalistService();
 
+  /// Menjalankan Gemini terlebih dahulu, lalu mencari takson iNaturalist jika foto valid.
   Future<FullIdentificationData> processIdentification(
     Uint8List imageBytes,
   ) async {

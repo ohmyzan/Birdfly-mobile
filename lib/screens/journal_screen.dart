@@ -8,6 +8,7 @@ import '../widgets/top_notification.dart';
 import 'journal_detail_screen.dart';
 import 'main_navigation_screen.dart';
 
+/// Fitur Jurnal Observasi: menampilkan dan mengelola riwayat pengamatan lokal.
 class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key});
 
@@ -26,6 +27,7 @@ class JournalScreenState extends State<JournalScreen> {
   }
 
   /// Fungsi publik agar dapat dipanggil dari MainNavigationScreen saat tab dipilih
+  /// Mengambil ulang jurnal agar daftar mengikuti catatan yang baru ditambah atau diedit.
   Future<void> refreshJournals() async {
     if (!mounted) return;
     setState(() => _isLoading = true);
@@ -59,6 +61,7 @@ class JournalScreenState extends State<JournalScreen> {
     refreshJournals();
   }
 
+  /// Aksi Edit pada entri jurnal: membuka formulir lokasi dan catatan lapangan.
   void _showEditNotesDialog(ObservationJournal journal) {
     if (journal.id == null) return;
 
@@ -146,6 +149,7 @@ class JournalScreenState extends State<JournalScreen> {
     );
   }
 
+  /// Aksi Hapus pada entri jurnal: meminta persetujuan sebelum menghapus data lokal.
   void _confirmDeleteJournal(ObservationJournal journal) {
     if (journal.id == null) return;
 

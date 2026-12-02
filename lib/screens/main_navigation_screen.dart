@@ -7,9 +7,11 @@ import 'identification_screen.dart';
 import 'journal_screen.dart';
 import 'profile_screen.dart';
 
+/// Navigasi utama fitur Beranda, Katalog, Identifikasi, Jurnal, dan Profil BirdFly.
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
 
+  /// Mengarahkan pengguna ke tab tertentu dari aksi layar lain, misalnya ke Jurnal.
   static void switchToTab(int index) {
     _MainNavigationScreenState._instance?.setTab(index);
   }
@@ -48,6 +50,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.dispose();
   }
 
+  /// Berpindah fitur, mengaktifkan atau menjeda kamera, dan menyegarkan data tab terkait.
   void setTab(int index) {
     final previousIndex = _selectedIndex;
 
@@ -71,6 +74,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     }
   }
 
+  /// Tombol kamera tengah: membuka fitur Identifikasi atau mengambil/menganalisis foto.
   void _onCenterCameraButtonPressed() {
     if (_selectedIndex == 2) {
       // Jika sudah di layar kamera, tombol hijau tengah berfungsi sebagai Shutter / Proses Identifikasi

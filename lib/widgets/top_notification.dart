@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
+/// Widget notifikasi singkat untuk memberi tahu hasil aksi atau kesalahan pada fitur aktif.
 class TopNotification {
   static void show(
     BuildContext context,
