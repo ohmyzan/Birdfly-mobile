@@ -1,18 +1,18 @@
 # 🦜 BirdFly — Aplikasi Identifikasi Spesies Burung & Jurnal Observasi Lapangan
 
-**BirdFly** adalah aplikasi mobile berbasis **Flutter** untuk mengidentifikasi spesies burung di Indonesia secara instan menggunakan kecerdasan buatan (**Google Gemini AI**), dipadukan dengan data taksonomi dari **iNaturalist API** serta pencatatan jurnal pengamatan lapangan berbasis **SQLite (Offline-First)**.
+**BirdFly** adalah aplikasi Flutter untuk membantu mengidentifikasi burung dari foto, menjelajahi data spesies Indonesia, dan mencatat pengamatan lapangan. Identifikasi menggunakan **Google Gemini**, data taksonomi dan rekaman suara bersumber dari **iNaturalist**, sedangkan jurnal disimpan secara lokal.
 
 ---
 
 ## ✨ Fitur Utama
 
-### 1. Identifikasi Burung Real-Time (_Camera-First AI_)
+### 1. Identifikasi Burung dari Foto
 
 - **Live Camera Viewfinder:** Membuka pratinjau kamera secara langsung saat tab Identifikasi dipilih, dilengkapi bingkai bidik (_viewfinder corners_), kontrol _flash_, serta opsi unggah foto dari galeri.
 - **Validasi Objek & Analisis Spesies:** Menggunakan multimodal AI untuk memverifikasi apakah objek di dalam foto merupakan burung, lalu menyajikan informasi lengkap meliputi nama umum (Bahasa Indonesia), nama ilmiah (Latin), status konservasi IUCN, perkiraan ukuran tubuh dewasa, habitat, makanan utama, serta wilayah persebaran di Indonesia.
 - **Multi-Model Failover & Backup API Key:** Dilengkapi mekanisme _automatic retry_ dan perpindahan model otomatis (`gemini-3.5-flash-lite` → `gemini-3.8-flash` → `gemini-3.1-pro-preview`) serta dukungan `GEMINI_API_KEY_BACKUP` untuk menjaga keandalan aplikasi saat terjadi lonjakan trafik server (_high demand_).
 
-### 2. Katalog Burung Endemik Indonesia
+### 2. Katalog Burung Indonesia
 
 - Terhubung langsung dengan **iNaturalist API v1** untuk menampilkan daftar spesies burung Indonesia beserta foto referensi, taksonomi, status konservasi IUCN, dan pengayaan deskripsi spesies.
 - Dilengkapi fitur **Spesies Favorit** agar pengguna dapat menyimpan daftar spesies burung yang diminati.
@@ -33,14 +33,14 @@
 
 | Kategori             | Teknologi / Paket                        | Kegunaan                                                    |
 | :------------------- | :--------------------------------------- | :---------------------------------------------------------- |
-| **Framework**        | Flutter (Dart SDK `^3.12.1`)             | Pengembangan antarmuka aplikasi mobile                      |
+| **Framework**        | Flutter (Dart SDK `^3.12.1`)             | Pengembangan aplikasi lintas platform                       |
 | **AI Vision & Text** | Google Gemini REST API (`http`)          | Identifikasi gambar burung & pengayaan informasi spesies    |
 | **Taksonomi Alam**   | iNaturalist API v1                       | Katalog spesies burung Indonesia & data taksonomi           |
 | **Kamera & Media**   | `camera`, `image_picker`, `audioplayers` | _Live camera viewfinder_, pemilihan galeri, & pemutar audio |
 | **Database Lokal**   | `sqflite`, `path`                        | Penyimpanan jurnal observasi & profil secara lokal          |
 | **Peta & Lokasi**    | `flutter_map`, `latlong2`                | Visualisasi peta titik observasi lapangan                   |
-| **Audio Web**       | `web`                                    | Pemutaran suara lintas-origin di browser                    |
-| **Konfigurasi**      | `flutter_dotenv`                         | Konfigurasi API key lokal untuk pengembangan                 |
+| **Audio Web**        | `web`                                    | Pemutaran rekaman suara di browser                           |
+| **Konfigurasi**      | `flutter_dotenv`                         | Memuat konfigurasi lokal saat pengembangan                  |
 
 ---
 
@@ -52,36 +52,38 @@ Bagan struktur direktori dan penjelasan setiap bagian proyek tersedia di [Arsite
 
 ## 📚 Panduan Dokumentasi
 
-Dokumen berikut menjelaskan bagian-bagian utama proyek BirdFly:
+Pilih dokumen sesuai kebutuhan:
 
 | Dokumen | Isi |
 | :--- | :--- |
+| [Development](docs/DEVELOPMENT.md) | Persiapan lingkungan, perintah analisis, pengujian, dan konfigurasi Git lokal. |
 | [Alur Kerja Fitur](docs/WORKFLOW.md) | Panduan langkah demi langkah untuk menggunakan identifikasi, katalog, jurnal, dan profil. |
 | [Integrasi API](docs/API_INTEGRATION.md) | Konfigurasi dan alur integrasi Gemini serta iNaturalist, termasuk penggunaan kunci API dan penanganan respons. |
 | [Arsitektur Aplikasi](docs/ARCHITECTURE.md) | Struktur komponen Flutter dan alur data identifikasi, katalog, jurnal, favorit, serta pemutaran audio. |
 | [Kontributor](docs/CONTRIBUTORS.md) | Daftar kontributor proyek dan perannya. |
+| [Aset Layar Peluncuran iOS](ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md) | Petunjuk mengganti gambar layar peluncuran iOS. |
 
-README ini menjadi panduan utama untuk fitur, teknologi, konfigurasi, dan cara menjalankan aplikasi. Mulai dari dokumen di atas jika ingin memahami detail teknis atau mengetahui penanggung jawab dokumentasi.
+README ini menjadi titik awal untuk mengenal fitur dan menjalankan aplikasi. Bagan struktur proyek ada di [Arsitektur Aplikasi](docs/ARCHITECTURE.md#struktur-proyek).
 
 ---
 
 ## 🚀 Cara Menjalankan Proyek
 
-### 1. Prasyarat
+### Prasyarat
 
-- Flutter SDK (`^3.12.1` atau lebih baru)
+- Flutter SDK yang menyertakan Dart SDK `^3.12.1`
 - Android Studio / VS Code
 - Perangkat fisik atau emulator Android untuk menjalankan aplikasi mobile
 - Kunci API Gemini dari [Google AI Studio](https://aistudio.google.com/)
 
-### 2. Clone repositori
+### Clone repositori
 
 ```bash
 git clone https://github.com/ohmyzan/Birdfly-mobile.git
 cd Birdfly-mobile
 ```
 
-### 3. Buat dan isi berkas `.env`
+### Konfigurasi `.env`
 
 Salin `.env.example` menjadi `.env` di direktori root proyek, sejajar dengan `pubspec.yaml`.
 
@@ -108,13 +110,13 @@ GEMINI_API_KEY_BACKUP=
 
 > **Penting:** Flutter menyertakan asset `.env` ke dalam build aplikasi. Karena itu, `.env` mencegah key masuk ke Git, tetapi **tidak** merahasiakan key dari pengguna aplikasi yang sudah dibangun. Gunakan key terbatas untuk pengembangan; untuk aplikasi publik/produksi, panggil Gemini melalui backend yang mengelola key di server.
 
-### 4. Instal dependensi
+### Instal dependensi
 
 ```bash
 flutter pub get
 ```
 
-### 5. Jalankan aplikasi
+### Jalankan aplikasi
 
 Mobile (dengan perangkat/emulator aktif):
 
@@ -129,6 +131,17 @@ flutter run -d chrome
 ```
 
 Jika perintah `flutter run` tidak menemukan target, periksa target yang tersedia dengan `flutter devices`.
+
+### Analisis dan pengujian
+
+Jalankan pemeriksaan statis dan widget test dari direktori proyek:
+
+```bash
+flutter analyze
+flutter test
+```
+
+Panduan setup dan alur kontribusi tersedia di [Development](docs/DEVELOPMENT.md).
 
 ---
 
