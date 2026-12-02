@@ -1,6 +1,6 @@
 # Arsitektur Aplikasi
 
-BirdFly adalah aplikasi Flutter yang memisahkan antarmuka layar, model data, layanan integrasi, dan penyimpanan lokal. Saat ini aplikasi memanggil Gemini dan iNaturalist langsung dari layanan Flutter; tidak ada backend aplikasi khusus di dalam repositori ini.
+BirdFly adalah aplikasi Flutter yang memisahkan antarmuka layar, model data, layanan integrasi, dan penyimpanan lokal. Aplikasi memanggil Gemini dan iNaturalist langsung dari layanan Flutter; repositori ini tidak menyediakan backend aplikasi. Untuk alur dari sudut pandang pengguna, lihat [Alur Kerja Fitur](WORKFLOW.md).
 
 ## Struktur Proyek
 
@@ -53,7 +53,32 @@ Warna antarmuka dikelola di `lib/theme/app_colors.dart`, sedangkan konfigurasi M
 | `lib/widgets/` | Menyediakan komponen bersama untuk gambar lintas platform dan notifikasi. |
 | `lib/theme/` | Menyediakan warna dan tema Material yang digunakan oleh seluruh layar. |
 
-## Alur fitur
+## Alur data antarkomponen
+
+```mermaid
+flowchart LR
+    cameraScreen["IdentificationScreen"] --> identify["IdentificationService"]
+    identify --> geminiService["GeminiService"]
+    identify --> inatService["INaturalistService"]
+    geminiService --> geminiApi["Gemini API"]
+    inatService --> inatApi["iNaturalist API"]
+
+    catalogScreen["CatalogScreen"] --> inatService
+    speciesScreen["SpeciesDetailScreen"] --> inatService
+    speciesScreen --> geminiService
+    speciesScreen --> player["BirdCallPlayer"]
+    resultScreen["IdentificationResultScreen"] --> database["AppDatabase"]
+    journalScreen["JournalScreen / JournalDetailScreen"] --> database
+    journalScreen --> player
+    catalogScreen --> favorites["FavoriteService"]
+    profileScreen["ProfileScreen"] --> database
+    profileScreen --> favorites
+
+    player --> nativeAudio["audioplayers pada perangkat"]
+    player --> webAudio["Elemen audio browser"]
+```
+
+## Alur tiap fitur
 
 ### Identifikasi burung
 
@@ -84,3 +109,9 @@ Warna antarmuka dikelola di `lib/theme/app_colors.dart`, sedangkan konfigurasi M
 ## Konfigurasi dan keamanan
 
 `flutter_dotenv` memuat kunci Gemini dari `.env`. Karena nilai tersebut disertakan dalam asset aplikasi Flutter, pendekatan ini sesuai untuk pengembangan, bukan penyimpanan rahasia untuk aplikasi publik. Untuk produksi, gunakan backend yang mengelola kunci dan meneruskan permintaan AI.
+
+## Dokumen terkait
+
+- [Alur penggunaan fitur](WORKFLOW.md)
+- [Integrasi API](API_INTEGRATION.md)
+- [Setup development dan pengujian](DEVELOPMENT.md)

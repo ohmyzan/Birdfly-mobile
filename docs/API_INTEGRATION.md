@@ -1,6 +1,6 @@
 # Integrasi API
 
-Dokumen ini menjelaskan bagaimana BirdFly menggunakan Google Gemini untuk identifikasi dan pengayaan informasi spesies, serta iNaturalist untuk data taksonomi dan rekaman suara.
+Dokumen ini menjelaskan integrasi **Google Gemini** untuk identifikasi/pengayaan spesies dan **iNaturalist API v1** untuk taksonomi, katalog, serta rekaman suara. Untuk alur penggunaan fitur, lihat [Alur Kerja Fitur](WORKFLOW.md).
 
 ## Google Gemini
 
@@ -27,7 +27,17 @@ GEMINI_API_KEY_BACKUP=KUNCI_API_CADANGAN
 4. Jika foto valid dan memiliki nama ilmiah, `IdentificationService` mencari kecocokan taksonomi di iNaturalist.
 5. Hasil Gemini dan detail iNaturalist diteruskan ke layar hasil identifikasi.
 
-Gemini mencoba model sesuai urutan pada `GeminiService`. Permintaan identifikasi memiliki dua percobaan untuk respons `429` (batas permintaan) dan `503` (beban tinggi), kemudian berpindah model atau kunci sesuai urutan. Jika kunci tidak tersedia atau permintaan gagal, layanan mengembalikan alasan yang dapat ditampilkan oleh fitur hasil identifikasi.
+Gemini mencoba model sesuai urutan pada `GeminiService`: `gemini-3.5-flash-lite`, `gemini-3.8-flash`, lalu `gemini-3.1-pro-preview`. Permintaan identifikasi melakukan paling banyak dua percobaan per pasangan kunci/model. Respons `429` dan `503` dicoba ulang; untuk respons lain, layanan melanjutkan ke model berikutnya. Setelah model-model pada satu kunci gagal, layanan mencoba kunci berikutnya. Timeout dan gangguan jaringan juga dicoba kembali sebelum pesan kegagalan diteruskan ke layar hasil.
+
+### Endpoint dan operasi
+
+| Layanan | Endpoint yang digunakan | Kegunaan |
+| :--- | :--- | :--- |
+| Gemini | `POST /v1beta/models/{model}:generateContent` | Menganalisis gambar atau meminta pengayaan data spesies. Kunci dikirim sebagai parameter `key`. |
+| iNaturalist | `GET https://api.inaturalist.org/v1/taxa` | Mencari takson dengan nama ilmiah atau memuat katalog burung Indonesia. |
+| iNaturalist | `GET https://api.inaturalist.org/v1/observations` | Mencari observasi yang memiliki rekaman suara untuk suatu takson. |
+
+Parameter kueri iNaturalist dibentuk oleh `INaturalistService`. Katalog menggunakan halaman berisi hingga 30 takson dan filter burung/wilayah Indonesia; pencarian nama ilmiah meminta satu hasil spesies.
 
 ### Pengayaan detail spesies
 
@@ -47,9 +57,15 @@ Katalog membatasi hasil ke takson burung dan wilayah Indonesia. Informasi foto, 
 
 Untuk rekaman suara, aplikasi menggunakan URL dan atribusi pengamat jika tersedia. Implementasi web menyesuaikan URL HTTP menjadi HTTPS dan mengutamakan format audio yang didukung browser.
 
-## Penanganan masalah integrasi
+## Batasan dan penanganan masalah
 
 - Periksa bahwa `.env` tersedia saat aplikasi dijalankan dan nama variabel kunci sudah benar jika identifikasi Gemini gagal.
 - Koneksi internet diperlukan untuk Gemini dan iNaturalist; jurnal dan profil tetap disimpan secara lokal.
 - Data spesies atau suara mungkin tidak tersedia untuk setiap hasil. Layar menggunakan status/konten alternatif jika layanan tidak mengembalikan data.
 - Jangan menaruh kunci API pada kode sumber, laporan, atau tangkapan layar.
+
+## Dokumen terkait
+
+- [Setup dan pengujian](DEVELOPMENT.md)
+- [Alur kerja pengguna](WORKFLOW.md)
+- [Arsitektur aplikasi](ARCHITECTURE.md)

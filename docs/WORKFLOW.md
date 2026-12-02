@@ -2,59 +2,67 @@
 
 Dokumen ini menjelaskan alur penggunaan fitur BirdFly dari sudut pandang pengguna.
 
+Untuk diagram komponen dan penyimpanan data, lihat [Arsitektur Aplikasi](ARCHITECTURE.md). Untuk konfigurasi layanan eksternal, lihat [Integrasi API](API_INTEGRATION.md).
+
 ## Diagram Alur Fitur
 
 ```mermaid
 flowchart TD
-    start["Buka BirdFly"] --> home["Beranda dan navigasi utama"]
-    home --> choose{"Pilih fitur"}
+    app["Buka BirdFly"] --> menu{"Pilih fitur dari navigasi"}
 
-    choose -->|Identifikasi| identify["Buka kamera atau galeri"]
-    identify --> photo["Tinjau dan kirim foto"]
-    photo --> gemini["Gemini memvalidasi dan mengenali burung"]
-    gemini --> valid{"Foto valid dan objek burung?"}
-    valid -->|Tidak| rejected["Tampilkan alasan hasil tidak valid"]
-    valid -->|Ya| taxon["Cari data taksonomi di iNaturalist"]
-    taxon --> result["Tampilkan hasil identifikasi"]
-    result --> resultAudio{"Rekaman suara tersedia?"}
-    resultAudio -->|Ya| playResultAudio["Putar rekaman suara"]
-    resultAudio -->|Tidak| save{"Simpan ke Jurnal Observasi?"}
-    playResultAudio --> save
-    save -->|Ya| saved["Simpan foto dan hasil ke penyimpanan lokal"]
-    save -->|Tidak| choose
-    saved --> choose
-    rejected --> identify
+    menu --> identifyStart
+    menu --> catalogStart
+    menu --> journalStart
+    menu --> profileStart
 
-    choose -->|Katalog| catalog["Cari atau jelajahi katalog burung"]
-    catalog --> inatCatalog["Muat spesies dari iNaturalist"]
-    inatCatalog --> species["Buka detail spesies"]
-    species --> speciesAudio{"Rekaman suara tersedia?"}
-    speciesAudio -->|Ya| playSpeciesAudio["Putar rekaman suara"]
-    speciesAudio -->|Tidak| favorite{"Ubah status favorit?"}
-    playSpeciesAudio --> favorite
-    favorite -->|Ya| favoriteStore["Simpan perubahan melalui FavoriteService"]
-    favorite -->|Tidak| choose
-    favoriteStore --> choose
+    subgraph identification["Identifikasi dan pencatatan"]
+        direction TB
+        identifyStart["Kamera atau galeri"] --> source{"Pilih sumber foto"}
+        source -->|Kamera| capture["Ambil foto"]
+        source -->|Galeri| selectImage["Pilih foto"]
+        capture --> review["Tinjau foto"]
+        selectImage --> review
+        review --> analyze["Analisis dengan Gemini"]
+        analyze --> valid{"Foto valid dan objek burung?"}
+        valid -->|Tidak| rejected["Tampilkan alasan penolakan"]
+        rejected --> source
+        valid -->|Ya| match["Cari takson di iNaturalist"]
+        match --> result["Tampilkan hasil identifikasi"]
+        result --> soundAvailable{"Rekaman suara tersedia?"}
+        soundAvailable -->|Ya| playResultSound["Putar rekaman"]
+        soundAvailable -->|Tidak| saveChoice{"Simpan ke jurnal?"}
+        playResultSound --> saveChoice
+        saveChoice -->|Ya| saveJournal["Simpan foto dan hasil pengamatan"]
+    end
 
-    choose -->|Jurnal| journal["Buka daftar jurnal lokal"]
-    journal --> journalDetail["Lihat detail pengamatan"]
-    journalDetail --> journalAudio{"Rekaman suara tersedia?"}
-    journalAudio -->|Ya| playJournalAudio["Putar rekaman suara"]
-    journalAudio -->|Tidak| journalAction{"Edit atau hapus catatan?"}
-    playJournalAudio --> journalAction
-    journalAction -->|Edit| updateJournal["Simpan lokasi atau catatan yang diperbarui"]
-    journalAction -->|Hapus| deleteJournal["Hapus setelah konfirmasi"]
-    journalAction -->|Tidak| choose
-    updateJournal --> choose
-    deleteJournal --> choose
+    subgraph catalog["Katalog dan favorit"]
+        direction TB
+        catalogStart["Buka Katalog"] --> search["Cari atau jelajahi spesies"]
+        search --> loadCatalog["Muat hasil dari iNaturalist"]
+        loadCatalog --> speciesDetail["Buka detail spesies"]
+        speciesDetail --> speciesSound{"Ada rekaman suara?"}
+        speciesSound -->|Ya| playSpeciesSound["Putar rekaman"]
+        speciesSound -->|Tidak| favoriteChoice{"Ubah status favorit?"}
+        playSpeciesSound --> favoriteChoice
+        favoriteChoice -->|Ya| saveFavorite["Simpan melalui FavoriteService"]
+    end
 
-    choose -->|Profil| profile["Lihat profil, statistik, dan favorit"]
-    profile --> profileAction{"Edit profil atau lihat favorit?"}
-    profileAction -->|Edit profil| updateProfile["Simpan perubahan profil lokal"]
-    profileAction -->|Lihat favorit| favorites["Tampilkan daftar spesies favorit"]
-    profileAction -->|Tidak| choose
-    updateProfile --> choose
-    favorites --> choose
+    subgraph journal["Jurnal Observasi"]
+        direction TB
+        journalStart["Buka Jurnal"] --> loadJournal["Muat catatan lokal"]
+        loadJournal --> journalDetail["Buka detail pengamatan"]
+        journalDetail --> journalChoice{"Pilih aksi"}
+        journalChoice -->|Edit| editJournal["Perbarui lokasi atau catatan"]
+        journalChoice -->|Hapus| deleteJournal["Hapus setelah konfirmasi"]
+    end
+
+    subgraph profile["Profil"]
+        direction TB
+        profileStart["Buka Profil"] --> loadProfile["Muat profil dan statistik"]
+        loadProfile --> profileChoice{"Pilih aksi"}
+        profileChoice -->|Edit profil| editProfile["Simpan perubahan profil"]
+        profileChoice -->|Lihat favorit| viewFavorites["Tampilkan daftar favorit"]
+    end
 ```
 
 ## Navigasi utama
