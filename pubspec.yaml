@@ -43,6 +43,7 @@ dependencies:
   path: ^1.9.1 # Pengelolaan path SQLite & berkas
   flutter_dotenv: ^6.0.2 # Membaca file .env untuk API Key
   audioplayers: ^6.8.1
+  web: ^1.1.1
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
 

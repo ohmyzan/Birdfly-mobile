@@ -86,27 +86,56 @@ class INaturalistService {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final results = data['results'] as List? ?? [];
+        final candidates = <BirdAudioData>[];
 
         for (final obs in results) {
           final sounds = obs['sounds'] as List? ?? [];
           for (final sound in sounds) {
             final fileUrl = sound['file_url']?.toString().trim() ?? '';
             if (fileUrl.startsWith('http')) {
+              final parsedUrl = Uri.tryParse(fileUrl);
+              if (parsedUrl == null) continue;
+
               final observer = obs['user']?['name']?.toString().trim();
-              return BirdAudioData(
-                audioUrl: fileUrl,
-                attribution: (observer != null && observer.isNotEmpty)
-                    ? 'Rekaman lapangan oleh $observer'
-                    : 'Rekaman suara lapangan iNaturalist',
+              candidates.add(
+                BirdAudioData(
+                  audioUrl: kIsWeb && parsedUrl.scheme == 'http'
+                      ? parsedUrl.replace(scheme: 'https').toString()
+                      : fileUrl,
+                  attribution: (observer != null && observer.isNotEmpty)
+                      ? 'Rekaman lapangan oleh $observer'
+                      : 'Rekaman suara lapangan iNaturalist',
+                ),
               );
             }
           }
         }
+
+        if (candidates.isEmpty) return null;
+        if (!kIsWeb) return candidates.first;
+
+        var selected = candidates.first;
+        for (final candidate in candidates.skip(1)) {
+          if (_browserAudioFormatPriority(candidate.audioUrl) <
+              _browserAudioFormatPriority(selected.audioUrl)) {
+            selected = candidate;
+          }
+        }
+        return selected;
       }
       return null;
     } catch (e) {
       debugPrint('Error mengambil suara burung iNaturalist: $e');
       return null;
     }
+  }
+
+  int _browserAudioFormatPriority(String url) {
+    final path = Uri.parse(url).path.toLowerCase();
+    if (path.endsWith('.mp3')) return 0;
+    if (path.endsWith('.ogg')) return 1;
+    if (path.endsWith('.wav')) return 2;
+    if (path.endsWith('.m4a')) return 3;
+    return 4;
   }
 }
