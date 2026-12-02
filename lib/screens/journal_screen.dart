@@ -1,8 +1,8 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../database/app_database.dart';
 import '../models/observation_journal.dart';
+import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
 import 'journal_detail_screen.dart';
 import 'main_navigation_screen.dart';
@@ -29,13 +29,23 @@ class JournalScreenState extends State<JournalScreen> {
     if (!mounted) return;
     setState(() => _isLoading = true);
 
-    final data = await AppDatabase.instance.getAllJournals();
-    if (!mounted) return;
-
-    setState(() {
-      _journals = data;
-      _isLoading = false;
-    });
+    try {
+      final data = await AppDatabase.instance.getAllJournals();
+      if (!mounted) return;
+      setState(() {
+        _journals = data;
+      });
+    } catch (e) {
+      debugPrint('Gagal memuat jurnal observasi: $e');
+      if (!mounted) return;
+      setState(() {
+        _journals = [];
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   Future<void> _openDetail(ObservationJournal journal) async {
@@ -353,9 +363,12 @@ class JournalScreenState extends State<JournalScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _buildLocalImage(journal.imagePath, iconSize: 48),
+                  _buildLocalImage(
+                    journal.imagePath,
+                    iconSize: 48,
+                    alignment: Alignment.topCenter,
+                  ),
 
-                  // Pill Badge Kiri Atas
                   Positioned(
                     top: 12,
                     left: 12,
@@ -390,7 +403,6 @@ class JournalScreenState extends State<JournalScreen> {
                     ),
                   ),
 
-                  // Tombol Edit Catatan Cepat Kanan Atas
                   Positioned(
                     top: 12,
                     right: 12,
@@ -412,7 +424,6 @@ class JournalScreenState extends State<JournalScreen> {
                     ),
                   ),
 
-                  // Bar Overlay Waktu & Status di Bawah Foto
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -476,7 +487,6 @@ class JournalScreenState extends State<JournalScreen> {
               ),
             ),
 
-            // Informasi Spesies, Lokasi & Catatan Lapangan
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
               child: Column(
@@ -609,7 +619,6 @@ class JournalScreenState extends State<JournalScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Thumbnail Foto dengan Badge Kode Status di Pojok Kanan Bawah
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: SizedBox(
@@ -647,7 +656,6 @@ class JournalScreenState extends State<JournalScreen> {
                 ),
                 const SizedBox(width: 12),
 
-                // Detail Spesies, Tanggal & Pill Status Konservasi
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -735,7 +743,6 @@ class JournalScreenState extends State<JournalScreen> {
                   ),
                 ),
 
-                // Menu Titik Tiga
                 PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
                   icon: Icon(
@@ -798,7 +805,6 @@ class JournalScreenState extends State<JournalScreen> {
               ],
             ),
 
-            // Lokasi & Catatan Lapangan Pribadi di Bagian Bawah Kartu
             if (hasLocation || hasUserNotes) const SizedBox(height: 10),
 
             if (hasLocation)
@@ -841,21 +847,19 @@ class JournalScreenState extends State<JournalScreen> {
     );
   }
 
-  Widget _buildLocalImage(String imagePath, {required double iconSize}) {
-    final file = File(imagePath);
-    if (imagePath.isNotEmpty && file.existsSync()) {
-      return Image.file(
-        file,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Container(
-          color: Colors.grey[200],
-          child: Icon(Icons.pets, color: Colors.grey, size: iconSize),
-        ),
-      );
-    }
-    return Container(
-      color: Colors.grey[200],
-      child: Icon(Icons.pets, color: Colors.grey, size: iconSize),
+  Widget _buildLocalImage(
+    String imagePath, {
+    required double iconSize,
+    Alignment alignment = Alignment.center,
+  }) {
+    return CrossPlatformImage(
+      path: imagePath,
+      fit: BoxFit.cover,
+      alignment: alignment,
+      errorWidget: Container(
+        color: Colors.grey[200],
+        child: Icon(Icons.pets, color: Colors.grey, size: iconSize),
+      ),
     );
   }
 

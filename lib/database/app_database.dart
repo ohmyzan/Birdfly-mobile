@@ -1,10 +1,25 @@
-import 'package:sqflite/sqflite.dart';
+import 'dart:async';
+
 import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
+
 import '../models/observation_journal.dart';
 
 class AppDatabase {
   static final AppDatabase instance = AppDatabase._init();
   static Database? _database;
+
+  static const bool _isWeb = bool.fromEnvironment('dart.library.js_util');
+
+  // Penyimpanan fallback in-memory khusus Flutter Web (Chrome)
+  final List<ObservationJournal> _webJournals = [];
+  int _webAutoIncrementId = 1;
+  Map<String, dynamic> _webProfile = {
+    'id': 1,
+    'name': 'Pengguna BirdFly',
+    'role': 'Pengamat Burung Pemula',
+    'avatar_path': null,
+  };
 
   AppDatabase._init();
 
@@ -97,11 +112,23 @@ class AppDatabase {
   }
 
   Future<int> insertJournal(ObservationJournal journal) async {
+    if (_isWeb) {
+      final newId = _webAutoIncrementId++;
+      final map = journal.toMap();
+      map['id'] = newId;
+      _webJournals.insert(0, ObservationJournal.fromMap(map));
+      return newId;
+    }
+
     final db = await instance.database;
     return await db.insert('observation_journal', journal.toMap());
   }
 
   Future<List<ObservationJournal>> getAllJournals() async {
+    if (_isWeb) {
+      return List<ObservationJournal>.from(_webJournals);
+    }
+
     final db = await instance.database;
     final result = await db.query('observation_journal', orderBy: 'id DESC');
     return result.map((json) => ObservationJournal.fromMap(json)).toList();
@@ -112,6 +139,19 @@ class AppDatabase {
     String location,
     String userNotes,
   ) async {
+    if (_isWeb) {
+      final idx = _webJournals.indexWhere((j) => j.id == id);
+      if (idx != -1) {
+        final map = _webJournals[idx].toMap();
+        map['id'] = id;
+        map['location'] = location;
+        map['user_notes'] = userNotes;
+        _webJournals[idx] = ObservationJournal.fromMap(map);
+        return 1;
+      }
+      return 0;
+    }
+
     final db = await instance.database;
     return await db.update(
       'observation_journal',
@@ -122,6 +162,12 @@ class AppDatabase {
   }
 
   Future<int> deleteJournal(int id) async {
+    if (_isWeb) {
+      final initialLength = _webJournals.length;
+      _webJournals.removeWhere((j) => j.id == id);
+      return initialLength == _webJournals.length ? 0 : 1;
+    }
+
     final db = await instance.database;
     return await db.delete(
       'observation_journal',
@@ -131,6 +177,10 @@ class AppDatabase {
   }
 
   Future<Map<String, dynamic>> getProfile() async {
+    if (_isWeb) {
+      return Map<String, dynamic>.from(_webProfile);
+    }
+
     final db = await instance.database;
     await _ensureProfile(db);
     final result = await db.query(
@@ -156,6 +206,16 @@ class AppDatabase {
     String role,
     String? avatarPath,
   ) async {
+    if (_isWeb) {
+      _webProfile = {
+        'id': 1,
+        'name': name,
+        'role': role,
+        'avatar_path': avatarPath,
+      };
+      return 1;
+    }
+
     final db = await instance.database;
     await _ensureProfile(db);
     return await db.update(
@@ -167,6 +227,7 @@ class AppDatabase {
   }
 
   Future<void> close() async {
+    if (_isWeb) return;
     final db = await instance.database;
     await db.close();
     _database = null;

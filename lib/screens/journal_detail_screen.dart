@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -7,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../database/app_database.dart';
 import '../models/observation_journal.dart';
 import '../services/inaturalist_service.dart';
+import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
 
 class JournalDetailScreen extends StatefulWidget {
@@ -389,7 +389,6 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                     ),
                   ),
 
-                  // Pill Tanggal Pengamatan di Kiri Atas
                   Positioned(
                     top: 14,
                     left: 14,
@@ -424,7 +423,6 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                     ),
                   ),
 
-                  // Tombol Edit Cepat di Kanan Atas
                   Positioned(
                     top: 14,
                     right: 14,
@@ -446,7 +444,6 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                     ),
                   ),
 
-                  // Nama Spesies & Nama Ilmiah di Bawah Foto
                   Positioned(
                     bottom: 16,
                     left: 16,
@@ -541,7 +538,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
 
             const SizedBox(height: 16),
 
-            // 3. KARTU CATATAN LAPANGAN SAYA (KHUSUS JURNAL)
+            // 3. KARTU CATATAN LAPANGAN SAYA
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
@@ -710,7 +707,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
 
             const SizedBox(height: 16),
 
-            // 6. KARTU WILAYAH PERSEBARAN (PETA INTERAKTIF + KETERANGAN GEOGRAFIS)
+            // 6. KARTU WILAYAH PERSEBARAN
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
@@ -881,23 +878,15 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
   }
 
   Widget _buildLocalPhoto(String imagePath) {
-    final file = File(imagePath);
-    if (imagePath.isNotEmpty && file.existsSync()) {
-      return Image.file(
-        file,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Container(
-          color: Colors.grey[200],
-          child: const Center(
-            child: Icon(Icons.broken_image, size: 50, color: Colors.grey),
-          ),
+    return CrossPlatformImage(
+      path: imagePath,
+      fit: BoxFit.cover,
+      alignment: Alignment.topCenter,
+      errorWidget: Container(
+        color: Colors.grey[200],
+        child: const Center(
+          child: Icon(Icons.pets, size: 50, color: Colors.grey),
         ),
-      );
-    }
-    return Container(
-      color: Colors.grey[200],
-      child: const Center(
-        child: Icon(Icons.pets, size: 50, color: Colors.grey),
       ),
     );
   }

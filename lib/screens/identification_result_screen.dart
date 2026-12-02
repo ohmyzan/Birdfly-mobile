@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -13,12 +13,14 @@ import 'main_navigation_screen.dart';
 
 class IdentificationResultScreen extends StatefulWidget {
   final FullIdentificationData identificationData;
-  final File imageFile;
+  final Uint8List imageBytes;
+  final String imagePath;
 
   const IdentificationResultScreen({
     super.key,
     required this.identificationData,
-    required this.imageFile,
+    required this.imageBytes,
+    required this.imagePath,
   });
 
   @override
@@ -186,7 +188,7 @@ class _IdentificationResultScreenState
       final newJournal = ObservationJournal(
         speciesName: resolvedName,
         scientificName: gemini.scientificName ?? species?.scientificName ?? '-',
-        imagePath: widget.imageFile.path,
+        imagePath: widget.imagePath,
         date: DateTime.now().toString().split('.')[0],
         location: 'Lokasi Pengamatan',
         notes: gemini.description,
@@ -346,7 +348,7 @@ class _IdentificationResultScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. HEADER PHOTO CARD
+                // 1. HEADER PHOTO CARD (Lintas Platform: Android/iOS & Chrome Web)
                 Container(
                   height: 270,
                   width: double.infinity,
@@ -358,7 +360,7 @@ class _IdentificationResultScreenState
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.file(widget.imageFile, fit: BoxFit.cover),
+                      Image.memory(widget.imageBytes, fit: BoxFit.cover),
                       Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -373,7 +375,6 @@ class _IdentificationResultScreenState
                         ),
                       ),
 
-                      // Pill Badge Kiri Atas
                       Positioned(
                         top: 14,
                         left: 14,
@@ -408,7 +409,6 @@ class _IdentificationResultScreenState
                         ),
                       ),
 
-                      // Tombol Simpan Cepat Kanan Atas
                       Positioned(
                         top: 14,
                         right: 14,
@@ -430,7 +430,6 @@ class _IdentificationResultScreenState
                         ),
                       ),
 
-                      // Nama Spesies & Nama Ilmiah di Bawah Foto
                       Positioned(
                         bottom: 16,
                         left: 16,
@@ -576,7 +575,7 @@ class _IdentificationResultScreenState
 
                 const SizedBox(height: 16),
 
-                // 5. KARTU WILAYAH PERSEBARAN (PETA INTERAKTIF + KETERANGAN GEOGRAFIS)
+                // 5. KARTU WILAYAH PERSEBARAN
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'gemini_service.dart';
 import 'inaturalist_service.dart';
 import '../models/identification_result.dart';
@@ -15,9 +15,11 @@ class IdentificationService {
   final GeminiService _geminiService = GeminiService();
   final INaturalistService _iNaturalistService = INaturalistService();
 
-  Future<FullIdentificationData> processIdentification(File imageFile) async {
+  Future<FullIdentificationData> processIdentification(
+    Uint8List imageBytes,
+  ) async {
     // 1. Analisis foto menggunakan Gemini API
-    final geminiResult = await _geminiService.analyzeImage(imageFile);
+    final geminiResult = await _geminiService.analyzeImage(imageBytes);
 
     // 2. Jika bukan burung atau foto tidak valid, kembalikan hasil penolakan
     if (!geminiResult.isBird ||

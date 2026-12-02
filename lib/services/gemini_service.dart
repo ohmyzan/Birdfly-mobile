@@ -139,7 +139,7 @@ Kembalikan JSON murni tanpa markdown dengan struktur persis berikut:
     return null;
   }
 
-  Future<IdentificationResult> analyzeImage(File imageFile) async {
+  Future<IdentificationResult> analyzeImage(Uint8List imageBytes) async {
     final apiKeys = _getAvailableApiKeys();
 
     if (apiKeys.isEmpty) {
@@ -151,8 +151,7 @@ Kembalikan JSON murni tanpa markdown dengan struktur persis berikut:
     }
 
     try {
-      final bytes = await imageFile.readAsBytes();
-      final base64Image = base64Encode(bytes);
+      final base64Image = base64Encode(imageBytes);
 
       final prompt = '''
 Analisis gambar ini. Kamu adalah ahli ornitologi yang memahami spesies burung di Indonesia.

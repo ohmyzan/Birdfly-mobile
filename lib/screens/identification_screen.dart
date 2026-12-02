@@ -1,10 +1,10 @@
-import 'dart:io';
-
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/identification_service.dart';
+import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
 import 'identification_result_screen.dart';
 import 'main_navigation_screen.dart';
@@ -25,7 +25,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
   bool _isFlashOn = false;
   String? _cameraError;
 
-  File? _selectedImage;
+  XFile? _selectedXFile;
   bool _isLoading = false;
 
   final ImagePicker _picker = ImagePicker();
@@ -40,7 +40,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _disposeCamera();
+    _disposeCamera(updateState: false);
     super.dispose();
   }
 
@@ -51,14 +51,13 @@ class IdentificationScreenState extends State<IdentificationScreen>
 
     if (state == AppLifecycleState.inactive) {
       _disposeCamera();
-    } else if (state == AppLifecycleState.resumed && _selectedImage == null) {
+    } else if (state == AppLifecycleState.resumed && _selectedXFile == null) {
       activateCamera();
     }
   }
 
-  /// Dipanggil otomatis oleh MainNavigationScreen saat tab Kamera (index 2) dibuka
   Future<void> activateCamera() async {
-    if (_selectedImage != null) return;
+    if (_selectedXFile != null) return;
     if (_cameraController != null && _cameraController!.value.isInitialized) {
       return;
     }
@@ -94,7 +93,10 @@ class IdentificationScreenState extends State<IdentificationScreen>
 
       _cameraController = controller;
       await controller.initialize();
-      await controller.setFlashMode(FlashMode.off);
+
+      if (!kIsWeb) {
+        await controller.setFlashMode(FlashMode.off);
+      }
 
       if (!mounted) {
         await controller.dispose();
@@ -108,24 +110,27 @@ class IdentificationScreenState extends State<IdentificationScreen>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _cameraError = 'Izin kamera belum diberikan atau kamera sedang sibuk.';
+        _cameraError =
+            'Izin kamera belum diberikan atau kamera tidak tersedia di browser.';
       });
     }
   }
 
-  /// Dipanggil otomatis oleh MainNavigationScreen saat user pindah ke tab lain
   Future<void> pauseCamera() async {
     await _disposeCamera();
   }
 
-  Future<void> _disposeCamera() async {
+  Future<void> _disposeCamera({bool updateState = true}) async {
     final controller = _cameraController;
     _cameraController = null;
-    if (mounted) {
+    if (updateState && mounted) {
       setState(() {
         _isCameraInitialized = false;
         _isFlashOn = false;
       });
+    } else {
+      _isCameraInitialized = false;
+      _isFlashOn = false;
     }
     if (controller != null) {
       try {
@@ -134,11 +139,10 @@ class IdentificationScreenState extends State<IdentificationScreen>
     }
   }
 
-  /// Dipanggil saat tombol kamera bulat hijau di tengah bawah ditekan ketika sudah di layar ini
   Future<void> handlePrimaryShutterAction() async {
     if (_isLoading) return;
 
-    if (_selectedImage != null) {
+    if (_selectedXFile != null) {
       await analyzeBird();
     } else {
       await capturePhoto();
@@ -157,14 +161,14 @@ class IdentificationScreenState extends State<IdentificationScreen>
 
     try {
       final XFile photo = await controller.takePicture();
-      if (_isFlashOn) {
+      if (_isFlashOn && !kIsWeb) {
         await controller.setFlashMode(FlashMode.off);
       }
       await _disposeCamera();
 
       if (!mounted) return;
       setState(() {
-        _selectedImage = File(photo.path);
+        _selectedXFile = photo;
         _isCameraBusy = false;
       });
     } catch (e) {
@@ -193,7 +197,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
 
       await _disposeCamera();
       setState(() {
-        _selectedImage = File(pickedFile.path);
+        _selectedXFile = pickedFile;
       });
     } catch (e) {
       if (!mounted) return;
@@ -202,6 +206,10 @@ class IdentificationScreenState extends State<IdentificationScreen>
   }
 
   Future<void> _toggleFlash() async {
+    if (kIsWeb) {
+      TopNotification.show(context, 'Flash tidak didukung pada mode browser.');
+      return;
+    }
     final controller = _cameraController;
     if (controller == null || !controller.value.isInitialized) return;
 
@@ -217,23 +225,24 @@ class IdentificationScreenState extends State<IdentificationScreen>
 
   Future<void> _retakePhoto() async {
     setState(() {
-      _selectedImage = null;
+      _selectedXFile = null;
     });
     await activateCamera();
   }
 
   Future<void> analyzeBird() async {
-    if (_selectedImage == null || _isLoading) return;
+    if (_selectedXFile == null || _isLoading) return;
 
-    final File imageFile = _selectedImage!;
+    final XFile xFile = _selectedXFile!;
 
     setState(() {
       _isLoading = true;
     });
 
     try {
+      final imageBytes = await xFile.readAsBytes();
       final resultData = await _identificationService.processIdentification(
-        imageFile,
+        imageBytes,
       );
 
       if (!mounted) return;
@@ -247,7 +256,8 @@ class IdentificationScreenState extends State<IdentificationScreen>
         MaterialPageRoute(
           builder: (context) => IdentificationResultScreen(
             identificationData: resultData,
-            imageFile: imageFile,
+            imageBytes: imageBytes,
+            imagePath: xFile.path,
           ),
         ),
       );
@@ -295,8 +305,8 @@ class IdentificationScreenState extends State<IdentificationScreen>
       );
     }
 
-    // MODE 2: PRATINJAU FOTO YANG SUDAH DIJEPRET / DIPILIH DARI GALERI
-    if (_selectedImage != null) {
+    // MODE 2: PRATINJAU FOTO (Aman untuk Android/iOS maupun Chrome Web)
+    if (_selectedXFile != null) {
       return Scaffold(
         backgroundColor: Colors.black,
         appBar: AppBar(
@@ -323,8 +333,8 @@ class IdentificationScreenState extends State<IdentificationScreen>
                   border: Border.all(color: Colors.white24),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: Image.file(
-                  _selectedImage!,
+                child: CrossPlatformImage(
+                  path: _selectedXFile!.path,
                   fit: BoxFit.contain,
                   width: double.infinity,
                 ),
@@ -377,13 +387,12 @@ class IdentificationScreenState extends State<IdentificationScreen>
       );
     }
 
-    // MODE 1: LIVE CAMERA VIEWFINDER LANGSUNG AKTIF
+    // MODE 1: LIVE CAMERA VIEWFINDER
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Live Camera Feed (Full Screen)
           if (_isCameraInitialized && _cameraController != null)
             SizedBox.expand(
               child: FittedBox(
@@ -430,7 +439,6 @@ class IdentificationScreenState extends State<IdentificationScreen>
           else
             const Center(child: CircularProgressIndicator(color: Colors.white)),
 
-          // 2. Bingkai Bidik Bersih di Tengah Layar (Tanpa Teks Menghalangi Objek)
           if (_isCameraInitialized)
             IgnorePointer(
               child: Center(
@@ -446,7 +454,6 @@ class IdentificationScreenState extends State<IdentificationScreen>
               ),
             ),
 
-          // 3. Top Bar Overlay Rapi di Bagian Atas
           Positioned(
             top: 0,
             left: 0,
@@ -513,7 +520,6 @@ class IdentificationScreenState extends State<IdentificationScreen>
             ),
           ),
 
-          // 4. Bottom Controls (Hierarki Vertikal Jelas & Bebas Overflow)
           Positioned(
             left: 20,
             right: 20,
@@ -521,7 +527,6 @@ class IdentificationScreenState extends State<IdentificationScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Petunjuk Singkat Tepat di Atas Tombol Shutter Hijau
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -553,8 +558,6 @@ class IdentificationScreenState extends State<IdentificationScreen>
                   ),
                 ),
                 const SizedBox(height: 14),
-
-                // Baris Bawah: Galeri di Kiri, Ruang Tengah Kosong untuk FAB Shutter
                 Row(
                   children: [
                     InkWell(
@@ -623,7 +626,6 @@ class IdentificationScreenState extends State<IdentificationScreen>
   }
 }
 
-/// Menggambar 4 siku bingkai bidik (viewfinder corners) agar area tengah tetap bersih
 class _ViewfinderCornerPainter extends CustomPainter {
   final Color color;
 
@@ -640,28 +642,24 @@ class _ViewfinderCornerPainter extends CustomPainter {
     const cornerLen = 32.0;
     const radius = 20.0;
 
-    // Kiri Atas
     final topLeft = Path()
       ..moveTo(0, cornerLen)
       ..lineTo(0, radius)
       ..quadraticBezierTo(0, 0, radius, 0)
       ..lineTo(cornerLen, 0);
 
-    // Kanan Atas
     final topRight = Path()
       ..moveTo(size.width - cornerLen, 0)
       ..lineTo(size.width - radius, 0)
       ..quadraticBezierTo(size.width, 0, size.width, radius)
       ..lineTo(size.width, cornerLen);
 
-    // Kiri Bawah
     final bottomLeft = Path()
       ..moveTo(0, size.height - cornerLen)
       ..lineTo(0, size.height - radius)
       ..quadraticBezierTo(0, size.height, radius, size.height)
       ..lineTo(cornerLen, size.height);
 
-    // Kanan Bawah
     final bottomRight = Path()
       ..moveTo(size.width - cornerLen, size.height)
       ..lineTo(size.width - radius, size.height)

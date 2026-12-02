@@ -1,10 +1,10 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../database/app_database.dart';
 import '../models/bird_species.dart';
 import '../models/observation_journal.dart';
 import '../services/inaturalist_service.dart';
+import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
 import 'journal_detail_screen.dart';
 import 'main_navigation_screen.dart';
@@ -509,7 +509,6 @@ class HomeScreenState extends State<HomeScreen> {
   ) {
     final shortCode = _extractShortCode(journal.conservationStatus);
     final formattedDate = _formatShortDate(journal.date);
-    final file = File(journal.imagePath);
 
     return InkWell(
       onTap: () => _openJournalDetail(journal),
@@ -532,19 +531,11 @@ class HomeScreenState extends State<HomeScreen> {
                   child: SizedBox(
                     height: 122,
                     width: double.infinity,
-                    child: (journal.imagePath.isNotEmpty && file.existsSync())
-                        ? Image.file(
-                            file,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Container(
-                              color: Colors.grey[200],
-                              child: const Icon(Icons.pets, color: Colors.grey),
-                            ),
-                          )
-                        : Container(
-                            color: Colors.grey[200],
-                            child: const Icon(Icons.pets, color: Colors.grey),
-                          ),
+                    child: CrossPlatformImage(
+                      path: journal.imagePath,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                    ),
                   ),
                 ),
                 Positioned(
