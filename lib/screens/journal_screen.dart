@@ -5,8 +5,8 @@ import '../database/app_database.dart';
 import '../models/observation_journal.dart';
 import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
-import 'journal_detail_screen.dart';
 import 'main_navigation_screen.dart';
+import 'species_detail_screen.dart';
 
 /// Fitur Jurnal Observasi: menampilkan dan mengelola riwayat pengamatan lokal.
 class JournalScreen extends StatefulWidget {
@@ -55,7 +55,8 @@ class JournalScreenState extends State<JournalScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => JournalDetailScreen(journal: journal),
+        builder: (context) =>
+            SpeciesDetailScreen.forObservation(journal: journal),
       ),
     );
     refreshJournals();
@@ -274,41 +275,6 @@ class JournalScreenState extends State<JournalScreen> {
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8.0),
-            child: IconButton(
-              onPressed: () {
-                TopNotification.show(
-                  context,
-                  'Belum ada notifikasi baru hari ini.',
-                );
-              },
-              icon: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Icon(
-                    Icons.notifications_none_rounded,
-                    color: AppColors.textPrimary,
-                    size: 26,
-                  ),
-                  Positioned(
-                    top: 2,
-                    right: 3,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppColors.danger,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: primaryGreen))

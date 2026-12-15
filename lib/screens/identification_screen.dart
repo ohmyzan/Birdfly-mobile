@@ -7,8 +7,8 @@ import '../theme/app_colors.dart';
 import '../services/identification_service.dart';
 import '../widgets/cross_platform_image.dart';
 import '../widgets/top_notification.dart';
-import 'identification_result_screen.dart';
 import 'main_navigation_screen.dart';
+import 'species_detail_screen.dart';
 
 /// Fitur Identifikasi: mengambil foto lewat kamera atau galeri lalu meminta analisis AI.
 class IdentificationScreen extends StatefulWidget {
@@ -260,7 +260,7 @@ class IdentificationScreenState extends State<IdentificationScreen>
       await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => IdentificationResultScreen(
+          builder: (context) => SpeciesDetailScreen.forIdentification(
             identificationData: resultData,
             imageBytes: imageBytes,
             imagePath: xFile.path,
