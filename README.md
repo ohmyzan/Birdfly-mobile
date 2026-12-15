@@ -46,7 +46,42 @@
 
 ## 📁 Struktur Proyek
 
+<<<<<<< HEAD
 Bagan struktur direktori dan penjelasan setiap bagian proyek tersedia di [Arsitektur Aplikasi](docs/ARCHITECTURE.md#struktur-proyek).
+=======
+```text
+lib/
+├── theme/
+│   ├── app_colors.dart                # Central color palette for the app
+│   └── app_theme.dart                 # Shared Material theme configuration
+├── database/
+│   └── app_database.dart               # Pengelolaan SQLite (tabel jurnal observasi & profil)
+├── models/
+│   ├── bird_species.dart               # Model data spesies dari katalog iNaturalist
+│   ├── identification_result.dart      # Model hasil analisis AI dari Gemini
+│   └── observation_journal.dart        # Model entri jurnal pengamatan lapangan
+├── screens/
+│   ├── main_navigation_screen.dart     # Navigasi utama & kontrol tombol shutter tengah
+│   ├── home_screen.dart                # Beranda (Hero card, hasil identifikasi saya, jelajah)
+│   ├── catalog_screen.dart             # Katalog spesies burung Indonesia
+│   ├── species_detail_screen.dart      # Detail terpadu spesies, identifikasi, & observasi
+│   ├── identification_screen.dart      # Live camera viewfinder & pratinjau foto
+│   ├── journal_screen.dart             # Daftar riwayat jurnal observasi
+│   └── profile_screen.dart             # Profil pengguna, statistik aktivitas, & daftar favorit
+├── services/
+│   ├── bird_call_player.dart            # Pemutar suara lintas platform
+│   ├── bird_call_player_web.dart        # Pemutaran audio browser tanpa pipeline Web Audio
+│   ├── bird_call_player_stub.dart       # Implementasi pengganti untuk platform non-web
+│   ├── gemini_service.dart             # Integrasi Gemini API (multi-model fallback & retry)
+│   ├── inaturalist_service.dart        # Integrasi iNaturalist API v1
+│   ├── identification_service.dart     # Orkestrasi proses identifikasi & pencocokan data
+│   └── favorite_service.dart           # Manajemen daftar spesies favorit
+├── widgets/
+│   ├── cross_platform_image.dart        # Image widget for mobile and web
+│   └── top_notification.dart            # Komponen notifikasi ringan di bagian atas layar
+└── main.dart                           # Entry point aplikasi
+```
+>>>>>>> be6bdd1 (Update UI and features)
 
 ---
 
